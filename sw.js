@@ -4,25 +4,25 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m3-v4';
+const CACHE_NAME = 'drive-visual-pwa-m3-v5';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=20261228h',
-  './css/visual-dashboard.css?v=20261228h',
-  './js/config.js?v=20261228h',
-  './js/theme.js?v=20261228h',
-  './js/db.js?v=20261228h',
-  './js/auth.js?v=20261228h',
-  './js/whitelist.js?v=20261228h',
-  './js/sync.js?v=20261228h',
-  './js/analyzer.js?v=20261228h',
-  './js/safety-gate.js?v=20261228h',
-  './js/actions.js?v=20261228h',
-  './js/m3-ui.js?v=20261228h',
-  './js/visual-dashboard.js?v=20261228h',
-  './js/app.js?v=20261228h',
+  './css/styles.css?v=20261228i',
+  './css/visual-dashboard.css?v=20261228i',
+  './js/config.js?v=20261228i',
+  './js/theme.js?v=20261228i',
+  './js/db.js?v=20261228i',
+  './js/auth.js?v=20261228i',
+  './js/whitelist.js?v=20261228i',
+  './js/sync.js?v=20261228i',
+  './js/analyzer.js?v=20261228i',
+  './js/safety-gate.js?v=20261228i',
+  './js/actions.js?v=20261228i',
+  './js/m3-ui.js?v=20261228i',
+  './js/visual-dashboard.js?v=20261228i',
+  './js/app.js?v=20261228i',
   './icons/icon.svg',
 ];
 

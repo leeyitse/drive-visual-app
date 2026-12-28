@@ -9,7 +9,7 @@
  * 5. 開啟「連結公開」分享必須經過明確的紅色二次確認。
  */
 
-import { tracesToRoot } from './whitelist.js?v=20261228h';
+import { tracesToRoot } from './whitelist.js?v=20261228i';
 
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 
