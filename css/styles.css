@@ -651,22 +651,33 @@ button {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
-  min-height: 118px;
+  min-height: 122px;
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   gap: 15px;
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  text-align: left;
+  width: 100%;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
+
+.kpi-card-btn {
+  cursor: pointer;
+}
+
+.kpi-accent-blue { border-top: 3.5px solid var(--accent); }
+.kpi-accent-red { border-top: 3.5px solid var(--danger-solid); }
+.kpi-accent-amber { border-top: 3.5px solid var(--warn-solid); }
+.kpi-accent-slate { border-top: 3.5px solid #5479a8; }
 
 .kpi-card:hover {
   box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .kpi-icon-box {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -675,8 +686,8 @@ button {
 }
 
 .kpi-icon-box svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .kpi-icon-box.accent { background: var(--accent-soft); color: var(--accent); }
@@ -691,7 +702,7 @@ button {
 }
 
 .kpi-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 4px;
@@ -701,7 +712,7 @@ button {
 }
 
 .kpi-value {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -726,17 +737,17 @@ button {
   text-overflow: ellipsis;
 }
 
-/* Circular Storage Ring (Exact same 52px x 52px footprint as KPI icons) */
+/* Circular Storage Ring (Exact same 54px x 54px footprint as KPI icons) */
 .ring-wrap {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
 }
 
 .ring-svg {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   transform: rotate(-90deg);
 }
 
@@ -1165,33 +1176,42 @@ button {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    margin-bottom: 14px;
   }
 
   .kpi-card {
-    padding: 15px;
-    min-height: 98px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px;
+    min-height: 156px;
     gap: 12px;
   }
 
+  .kpi-body {
+    width: 100%;
+  }
+
   .kpi-value {
-    font-size: 21px;
+    font-size: 28px;
   }
 
   .mobile-nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     height: var(--mobile-nav-height);
     background: var(--bg-topbar);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
     border-top: 1px solid var(--border-color);
     z-index: 45;
   }
 
   .mobile-nav-btn {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1200,13 +1220,26 @@ button {
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
+    padding: 6px 2px;
+    white-space: nowrap;
   }
 
   .mobile-nav-btn.active {
     color: var(--accent);
     font-weight: 600;
+  }
+
+  .mobile-nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--accent);
   }
 
   .toast-container {
@@ -1218,8 +1251,9 @@ button {
 }
 
 @media (max-width: 480px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
+  .brand-prefix,
+  .brand-mid {
+    display: none;
   }
 
   #btn-sync-now {
@@ -1229,5 +1263,14 @@ button {
   .account-pill {
     padding: 5px 10px;
     font-size: 12px;
+  }
+
+  .kpi-card {
+    padding: 14px;
+    min-height: 148px;
+  }
+
+  .kpi-value {
+    font-size: 24px;
   }
 }

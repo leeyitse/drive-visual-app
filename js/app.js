@@ -100,14 +100,18 @@ function showToast(message, type = 'safe') {
    View & Theme Rendering
    ========================================================================== */
 
-function switchView(viewName, scrollTargetId = null) {
+function switchView(viewName, scrollTargetId = null, tabName = null) {
   state.activeView = viewName;
+
+  const resolvedTab = tabName || (viewName === 'overview' ? 'overview' : 'more');
+  document.documentElement.dataset.mobileTab = resolvedTab;
 
   document.querySelectorAll('.view-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `view-${viewName}`);
   });
 
-  document.querySelectorAll('[data-view]').forEach((btn) => {
+  // Desktop sidebar active state
+  document.querySelectorAll('.sidebar [data-view]').forEach((btn) => {
     const matchesView = btn.dataset.view === viewName;
     const isScrollShortcut = Boolean(btn.dataset.scrollTarget);
     if (scrollTargetId) {
@@ -117,7 +121,13 @@ function switchView(viewName, scrollTargetId = null) {
     }
   });
 
-  if (scrollTargetId) {
+  // Mobile 5-tab bottom nav active state
+  document.querySelectorAll('.mobile-nav [data-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === resolvedTab);
+  });
+
+  const isMobile = window.matchMedia('(max-width: 960px)').matches;
+  if (scrollTargetId && !isMobile) {
     requestAnimationFrame(() => {
       document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -212,6 +222,10 @@ function renderAll() {
   const sidebarExcluded = document.getElementById('sidebar-excluded-count');
   if (sidebarExcluded) {
     sidebarExcluded.textContent = `${stats.excludedCount.toLocaleString()} 個`;
+  }
+  const mobileExcluded = document.getElementById('mobile-excluded-count');
+  if (mobileExcluded) {
+    mobileExcluded.textContent = `${stats.excludedCount.toLocaleString()} 個`;
   }
 
   // Update M2 Visual Dashboard from REAL IndexedDB data
@@ -504,16 +518,29 @@ function registerServiceWorker() {
 }
 
 function bindEvents() {
-  // Navigation (including scroll-target shortcuts inside overview)
+  // Navigation (Desktop sidebar + Mobile 5-tab bottom nav + More hub tiles)
   document.querySelectorAll('[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      switchView(btn.dataset.view, btn.dataset.scrollTarget || null);
+      switchView(btn.dataset.view, btn.dataset.scrollTarget || null, btn.dataset.tab || null);
     });
   });
   document.querySelectorAll('[data-view-link]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      switchView(link.dataset.viewLink);
+      switchView(link.dataset.viewLink, null, 'overview');
+    });
+  });
+
+  // KPI cards tap-to-jump (switches tab on mobile; scrolls to section on desktop)
+  document.querySelectorAll('[data-mobile-jump]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const targetTab = card.dataset.mobileJump;
+      const scrollMap = {
+        storage: 'section-treemap',
+        share: 'section-share-risk',
+        cleanup: 'section-duplicates',
+      };
+      switchView('overview', scrollMap[targetTab] || null, targetTab);
     });
   });
 
@@ -525,9 +552,11 @@ function bindEvents() {
 
   // Sync & Auth actions
   document.getElementById('btn-sync-now')?.addEventListener('click', () => handleSync({ forceFull: false }));
+  document.getElementById('btn-mobile-sync-quick')?.addEventListener('click', () => handleSync({ forceFull: false }));
+  document.getElementById('btn-more-sync')?.addEventListener('click', () => handleSync({ forceFull: false }));
   document.getElementById('btn-force-full-scan')?.addEventListener('click', () => handleSync({ forceFull: true }));
   document.getElementById('btn-account-action')?.addEventListener('click', handleAccountAction);
-  document.getElementById('btn-goto-settings-from-banner')?.addEventListener('click', () => switchView('settings'));
+  document.getElementById('btn-goto-settings-from-banner')?.addEventListener('click', () => switchView('settings', null, 'more'));
 
   // Advanced Settings form
   document.getElementById('client-id-form')?.addEventListener('submit', (e) => {
@@ -568,6 +597,7 @@ function bindEvents() {
 }
 
 async function init() {
+  document.documentElement.dataset.mobileTab = 'overview';
   initTheme(updateThemeControls);
   hydrateSettingsForm();
   bindEvents();

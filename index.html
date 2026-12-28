@@ -24,7 +24,7 @@
       <div class="topbar-left">
         <a class="brand" href="#overview" data-view-link="overview">
           <img class="brand-icon" src="./icons/icon.svg" alt="" width="28" height="28" />
-          <h1 class="brand-title">Google Drive 視覺化管理</h1>
+          <h1 class="brand-title"><span class="brand-prefix">Google </span>Drive <span class="brand-mid">視覺化</span>管理</h1>
         </a>
         <div class="cache-status-pill" id="cache-status-pill" aria-live="polite">
           <span class="status-dot" id="status-dot"></span>
@@ -72,7 +72,7 @@
         <div>
           <ul class="nav-list">
             <li>
-              <button class="nav-item-btn active" type="button" data-view="overview">
+              <button class="nav-item-btn active" type="button" data-view="overview" data-tab="overview">
                 <span class="nav-item-left">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -85,31 +85,42 @@
               </button>
             </li>
             <li>
-              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-treemap">
+              <button class="nav-item-btn" type="button" data-view="overview" data-tab="storage" data-scroll-target="section-treemap">
                 <span class="nav-item-left">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <rect x="3" y="3" width="18" height="18" rx="2" />
                     <path d="M3 12h18M12 3v18" />
                   </svg>
-                  <span>容量地圖</span>
+                  <span>容量</span>
                 </span>
                 <span class="nav-pill tabular" id="nav-pill-storage">0 B</span>
               </button>
             </li>
             <li>
-              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-duplicates">
+              <button class="nav-item-btn" type="button" data-view="overview" data-tab="share" data-scroll-target="section-share-risk">
+                <span class="nav-item-left">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <span>分享</span>
+                </span>
+                <span class="nav-pill danger tabular" id="nav-pill-public">0 警示</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="overview" data-tab="cleanup" data-scroll-target="section-duplicates">
                 <span class="nav-item-left">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <rect x="9" y="9" width="13" height="13" rx="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>重複檔案</span>
+                  <span>整理</span>
                 </span>
                 <span class="nav-pill warn tabular" id="nav-pill-dups">0 組</span>
               </button>
             </li>
             <li>
-              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-timeline">
+              <button class="nav-item-btn" type="button" data-view="overview" data-tab="cleanup" data-scroll-target="section-timeline">
                 <span class="nav-item-left">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
@@ -118,17 +129,6 @@
                   <span>久未開啟</span>
                 </span>
                 <span class="nav-pill tabular" id="nav-pill-dormant">0 個</span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-share-risk">
-                <span class="nav-item-left">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                  <span>分享狀態</span>
-                </span>
-                <span class="nav-pill danger tabular" id="nav-pill-public">0 警示</span>
               </button>
             </li>
             <li>
@@ -145,7 +145,7 @@
             </li>
           </ul>
 
-          <div class="nav-section-label" style="margin-top: 14px;">檢查與設定</div>
+          <div class="nav-section-label" style="margin-top: 14px;">更多</div>
           <ul class="nav-list">
             <li>
               <button class="nav-item-btn" type="button" data-view="verify">
@@ -224,9 +224,9 @@
             <button class="btn btn-primary btn-sm" id="btn-onboarding-signin" type="button">一鍵登入並同步</button>
           </div>
 
-          <!-- Row 1: 4 Equal-Height KPI Cards -->
-          <div class="kpi-grid">
-            <div class="kpi-card">
+          <!-- Row 1: 4 Visual KPI Cards (Desktop 4-up, Mobile 2x2 One-Screen War-Room) -->
+          <div class="kpi-grid mobile-sec-overview">
+            <button class="kpi-card kpi-card-btn kpi-accent-blue" type="button" data-mobile-jump="storage">
               <div class="ring-wrap" aria-hidden="true">
                 <svg class="ring-svg" viewBox="0 0 64 64">
                   <circle class="ring-track" cx="32" cy="32" r="25" />
@@ -235,69 +235,80 @@
                 <div class="ring-label tabular" id="ov-storage-pct">0%</div>
               </div>
               <div class="kpi-body">
-                <div class="kpi-label">已用空間（我的雲端硬碟）</div>
-                <div class="kpi-value tabular" id="ov-storage-used">0 B <span class="unit">/ —</span></div>
-                <div class="kpi-footnote">不含電腦同步的檔案</div>
+                <div class="kpi-label">已用空間</div>
+                <div class="kpi-value tabular" id="ov-storage-used">0 B</div>
+                <div class="kpi-footnote" id="ov-storage-sub">不含電腦同步的檔案</div>
               </div>
-            </div>
+            </button>
 
-            <div class="kpi-card">
+            <button class="kpi-card kpi-card-btn kpi-accent-red" type="button" data-mobile-jump="share">
               <div class="kpi-icon-box danger" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                   <path d="M12 9v4" />
                   <path d="M12 17h.01" />
                 </svg>
               </div>
               <div class="kpi-body">
-                <div class="kpi-label">公開連結警示</div>
+                <div class="kpi-label">公開連結</div>
                 <div class="kpi-value danger tabular" id="ov-kpi-public">0 <span class="unit">個</span></div>
                 <div class="kpi-footnote" id="ov-kpi-public-sub">登入同步後自動檢查</div>
               </div>
-            </div>
+            </button>
 
-            <div class="kpi-card">
+            <button class="kpi-card kpi-card-btn kpi-accent-amber" type="button" data-mobile-jump="cleanup">
               <div class="kpi-icon-box warn" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="9" y="9" width="13" height="13" rx="2" />
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
               </div>
               <div class="kpi-body">
-                <div class="kpi-label">重複的檔案</div>
+                <div class="kpi-label">重複檔案</div>
                 <div class="kpi-value warn tabular" id="ov-kpi-dups">0 <span class="unit">組</span></div>
-                <div class="kpi-footnote" id="ov-kpi-dups-sub">目前沒有完全重複的檔案</div>
+                <div class="kpi-footnote" id="ov-kpi-dups-sub">目前沒有重複檔案</div>
               </div>
-            </div>
+            </button>
 
-            <div class="kpi-card">
+            <button class="kpi-card kpi-card-btn kpi-accent-slate" type="button" data-mobile-jump="cleanup">
               <div class="kpi-icon-box accent" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 6v6l4 2" />
                 </svg>
               </div>
               <div class="kpi-body">
-                <div class="kpi-label">超過 3 年未動</div>
+                <div class="kpi-label">久未開啟</div>
                 <div class="kpi-value tabular" id="ov-kpi-dormant">0 <span class="unit">個</span></div>
-                <div class="kpi-footnote" id="ov-kpi-dormant-sub">沒有超過 3 年未異動的檔案</div>
+                <div class="kpi-footnote" id="ov-kpi-dormant-sub">沒有超過 3 年未動</div>
               </div>
-            </div>
+            </button>
           </div>
 
-          <!-- Mobile High-Risk Priority Callout -->
-          <div class="mobile-risk-callout" id="mobile-risk-callout" hidden>
-            <h3>優先檢查：公開分享的檔案</h3>
-            <p id="mobile-risk-desc">有 0 個檔案只要有連結就能看或編輯，建議先檢查或匯出摘要。</p>
-            <div class="mobile-risk-actions">
-              <button class="btn btn-sm" id="btn-mobile-filter-public" type="button" style="background: var(--danger-solid); border-color: transparent; color: #fff;">看這些檔案</button>
+          <!-- Mobile One-Screen Safety & Quick Action Card (Visible ONLY on Mobile Overview tab) -->
+          <div class="mobile-overview-strip mobile-sec-overview">
+            <div class="mobile-safe-pill">
+              <span>✓ 電腦同步的檔案已自動排除（<strong class="tabular" id="mobile-excluded-count">0 個</strong>）</span>
+            </div>
+            <div class="mobile-quick-actions">
+              <button class="btn btn-primary btn-sm" id="btn-mobile-sync-quick" type="button">立即同步</button>
               <button class="btn btn-sm" id="btn-mobile-export" type="button">匯出摘要</button>
             </div>
           </div>
 
+          <!-- Mobile High-Risk Priority Callout (Visible on Mobile Share tab when public > 0) -->
+          <div class="mobile-risk-callout mobile-sec-share" id="mobile-risk-callout" hidden>
+            <h3>優先檢查：公開分享的檔案</h3>
+            <p id="mobile-risk-desc">有 0 個檔案只要有連結就能看或編輯，建議先檢查或匯出摘要。</p>
+            <div class="mobile-risk-actions">
+              <button class="btn btn-sm" id="btn-mobile-filter-public" type="button" style="background: var(--danger-solid); border-color: transparent; color: #fff;">看這些檔案</button>
+              <button class="btn btn-sm" id="btn-mobile-export-risk" type="button">匯出摘要</button>
+            </div>
+          </div>
+
           <!-- Row 2 (Hero Visual Row): 容量地圖 + 分享狀態 -->
-          <div class="hero-visual-grid">
-            <section class="card treemap-card" id="section-treemap">
+          <div class="hero-visual-grid mobile-sec-storage mobile-sec-share">
+            <section class="card treemap-card mobile-sec-storage" id="section-treemap">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">容量地圖</h3>
@@ -319,7 +330,7 @@
               </div>
             </section>
 
-            <section class="card share-risk-card" id="section-share-risk">
+            <section class="card share-risk-card mobile-sec-share" id="section-share-risk">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">分享狀態</h3>
@@ -364,8 +375,8 @@
           </div>
 
           <!-- Row 3: 重複的檔案 + 久未開啟的檔案 -->
-          <div class="mid-visual-grid">
-            <section class="card" id="section-duplicates">
+          <div class="mid-visual-grid mobile-sec-cleanup">
+            <section class="card mobile-sec-cleanup" id="section-duplicates">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">重複的檔案</h3>
@@ -379,7 +390,7 @@
               <div class="dup-cards-grid" id="dup-cards-container"></div>
             </section>
 
-            <section class="card timeline-card" id="section-timeline">
+            <section class="card timeline-card mobile-sec-cleanup" id="section-timeline">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">久未開啟的檔案</h3>
@@ -398,7 +409,7 @@
           </div>
 
           <!-- Row 4: 檔案清單（區塊式 / 條列式） -->
-          <section class="card" id="section-file-wall">
+          <section class="card mobile-sec-storage mobile-sec-share mobile-sec-cleanup" id="section-file-wall">
             <div class="card-header">
               <div class="wall-title-group">
                 <h3 class="card-title">檔案清單</h3>
@@ -440,6 +451,38 @@
               <span>電腦同步的檔案已自動排除</span>
             </div>
           </section>
+        </section>
+
+        <!-- ================================================================
+             VIEW MORE: 手機版「更多」工具選單頁
+             ================================================================ -->
+        <section class="view-panel" id="view-more" aria-labelledby="more-heading">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="more-heading">更多功能與設定</h2>
+                <p class="card-subtitle">同步更新、匯出摘要與本機設定</p>
+              </div>
+            </div>
+            <div class="more-menu-grid">
+              <button class="more-tile" type="button" id="btn-more-sync">
+                <span class="more-tile-title">立即同步</span>
+                <span class="more-tile-sub">更新 Google Drive 檔案清單</span>
+              </button>
+              <button class="more-tile" type="button" id="btn-more-export">
+                <span class="more-tile-title">匯出摘要</span>
+                <span class="more-tile-sub">產生可分享的去識別化報告</span>
+              </button>
+              <button class="more-tile" type="button" data-view="verify">
+                <span class="more-tile-title">檔案篩選檢查</span>
+                <span class="more-tile-sub">核對排除電腦同步區的筆數</span>
+              </button>
+              <button class="more-tile" type="button" data-view="settings">
+                <span class="more-tile-title">設定</span>
+                <span class="more-tile-sub">外觀模式、登入與清除暫存</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         <!-- ================================================================
@@ -681,9 +724,9 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (Same labels as Desktop!) -->
+    <!-- Mobile Fixed 5-Tab Bottom Navigation Bar (總覽 / 容量 / 分享 / 整理 / 更多) -->
     <nav class="mobile-nav" aria-label="手機版導覽">
-      <button class="mobile-nav-btn active" type="button" data-view="overview">
+      <button class="mobile-nav-btn active" type="button" data-view="overview" data-tab="overview">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1" />
           <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -692,26 +735,33 @@
         </svg>
         <span>總覽</span>
       </button>
-      <button class="mobile-nav-btn" type="button" data-view="overview" data-scroll-target="section-treemap">
+      <button class="mobile-nav-btn" type="button" data-view="overview" data-tab="storage">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <path d="M3 12h18M12 3v18" />
         </svg>
-        <span>容量地圖</span>
+        <span>容量</span>
       </button>
-      <button class="mobile-nav-btn" type="button" data-view="verify">
+      <button class="mobile-nav-btn" type="button" data-view="overview" data-tab="share">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <path d="m9 12 2 2 4-4" />
         </svg>
-        <span>檔案篩選檢查</span>
+        <span>分享</span>
       </button>
-      <button class="mobile-nav-btn" type="button" data-view="settings">
+      <button class="mobile-nav-btn" type="button" data-view="overview" data-tab="cleanup">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          <rect x="9" y="9" width="13" height="13" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
         </svg>
-        <span>設定</span>
+        <span>整理</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-view="more" data-tab="more">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="5" r="1.5" />
+          <circle cx="12" cy="12" r="1.5" />
+          <circle cx="12" cy="19" r="1.5" />
+        </svg>
+        <span>更多</span>
       </button>
     </nav>
 

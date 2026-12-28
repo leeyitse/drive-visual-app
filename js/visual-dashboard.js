@@ -66,8 +66,14 @@ function renderOverviewKpis() {
   if (pctEl) pctEl.textContent = `${a.storage.percent}%`;
 
   const usedEl = document.getElementById('ov-storage-used');
+  const usedSubEl = document.getElementById('ov-storage-sub');
   if (usedEl) {
-    usedEl.innerHTML = `${escapeHtml(a.storage.usedLabel)} <span class="unit">/ ${escapeHtml(a.storage.limitLabel)}</span>`;
+    usedEl.textContent = a.storage.usedLabel;
+  }
+  if (usedSubEl) {
+    usedSubEl.textContent = a.storage.limitBytes > 0
+      ? `共 ${a.storage.limitLabel} · 不含電腦同步`
+      : '不含電腦同步的檔案';
   }
 
   // KPI 2: Public Link Alert
@@ -78,8 +84,8 @@ function renderOverviewKpis() {
     pubSubEl.textContent = !a.hasSyncedData
       ? '登入同步後自動檢查'
       : a.kpis.publicEditableCount > 0
-        ? `其中 ${a.kpis.publicEditableCount} 個開放「可編輯」`
-        : '目前沒有開放編輯的公開連結';
+        ? `其中 ${a.kpis.publicEditableCount} 個可編輯`
+        : '無開放編輯的連結';
   }
 
   // KPI 3: Duplicate Groups
@@ -88,8 +94,8 @@ function renderOverviewKpis() {
   if (dupEl) dupEl.innerHTML = `${a.kpis.duplicateGroupCount.toLocaleString()} <span class="unit">組</span>`;
   if (dupSubEl) {
     dupSubEl.textContent = a.kpis.duplicateGroupCount > 0
-      ? `清掉多餘的可空出 ${a.kpis.duplicateReclaimableLabel}`
-      : '目前沒有完全重複的檔案';
+      ? `可空出 ${a.kpis.duplicateReclaimableLabel}`
+      : '目前沒有重複檔案';
   }
 
   // KPI 4: 3+ Years Dormant
@@ -98,8 +104,8 @@ function renderOverviewKpis() {
   if (dorEl) dorEl.innerHTML = `${a.kpis.dormantCount.toLocaleString()} <span class="unit">個</span>`;
   if (dorSubEl) {
     dorSubEl.textContent = a.kpis.dormantCount > 0
-      ? `共占 ${a.kpis.dormantLabel}，點年份可篩選`
-      : '沒有超過 3 年未異動的檔案';
+      ? `超過 3 年 · 占 ${a.kpis.dormantLabel}`
+      : '沒有超過 3 年未動';
   }
 
   // Sidebar Live Badges
@@ -894,6 +900,10 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn } = {}) {
     visState.activeRiskFilter = 'public';
     visState.wallChannel = 'A';
     visState.wallLimit = WALL_PAGE_SIZE;
+    document.documentElement.dataset.mobileTab = 'share';
+    document.querySelectorAll('.mobile-nav [data-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === 'share');
+    });
     renderAllVisuals();
     document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -950,6 +960,8 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn } = {}) {
 
   document.getElementById('btn-export-advisor')?.addEventListener('click', openExportModal);
   document.getElementById('btn-mobile-export')?.addEventListener('click', openExportModal);
+  document.getElementById('btn-mobile-export-risk')?.addEventListener('click', openExportModal);
+  document.getElementById('btn-more-export')?.addEventListener('click', openExportModal);
   document.getElementById('btn-close-export-modal')?.addEventListener('click', closeExportModal);
   document.getElementById('export-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'export-modal') closeExportModal();
