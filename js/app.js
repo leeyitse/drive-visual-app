@@ -9,14 +9,14 @@ import {
   getClientIdOverride,
   isClientIdConfigured,
   setClientIdOverride,
-} from './config.js?v=20261228j';
-import { applyTheme, cycleThemeMode, initTheme } from './theme.js?v=20261228j';
-import { clearAllCache, getAllFiles, getAllMeta } from './db.js?v=20261228j';
-import { getTokenState, requestAccessToken, revokeToken } from './auth.js?v=20261228j';
-import { runSync } from './sync.js?v=20261228j';
-import { analyzeDriveData } from './analyzer.js?v=20261228j';
-import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js?v=20261228j';
-import { initM3Ui, openSafetyGate, renderHistoryView } from './m3-ui.js?v=20261228j';
+} from './config.js?v=20261228k';
+import { applyTheme, cycleThemeMode, initTheme } from './theme.js?v=20261228k';
+import { clearAllCache, getAllFiles, getAllMeta } from './db.js?v=20261228k';
+import { getTokenState, requestAccessToken, revokeToken } from './auth.js?v=20261228k';
+import { runSync } from './sync.js?v=20261228k';
+import { analyzeDriveData } from './analyzer.js?v=20261228k';
+import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js?v=20261228k';
+import { initM3Ui, openSafetyGate, renderHistoryView } from './m3-ui.js?v=20261228k';
 
 const state = {
   activeView: 'overview',

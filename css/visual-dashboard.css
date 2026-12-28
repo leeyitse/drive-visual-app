@@ -277,9 +277,9 @@
 
 .share-risk-body {
   display: grid;
-  grid-template-columns: 158px minmax(0, 1fr);
+  grid-template-columns: 144px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   margin: 8px 0 18px;
   flex: 1;
 }
@@ -291,8 +291,8 @@
 }
 
 .donut-svg {
-  width: 156px;
-  height: 156px;
+  width: 142px;
+  height: 142px;
   overflow: visible;
 }
 
@@ -349,10 +349,10 @@
 
 .risk-row-btn {
   width: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(52px, auto);
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  column-gap: 16px;
   padding: 12px 14px;
   border-radius: 13px;
   border: 1px solid transparent;
@@ -362,7 +362,6 @@
 }
 
 .risk-row-copy {
-  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -418,17 +417,18 @@
   color: var(--text-secondary);
   margin-top: 3px;
   line-height: 1.35;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .risk-row-num {
   font-size: 22px;
   font-weight: 700;
   white-space: nowrap;
-  flex-shrink: 0;
-  margin-left: auto;
-  padding-left: 6px;
+  justify-self: end;
   text-align: right;
+  line-height: 1;
 }
 
 .risk-row-btn.public .risk-row-num { color: var(--risk-public-text); }
