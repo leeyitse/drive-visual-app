@@ -4,7 +4,7 @@
  * preference is saved only when the user explicitly switches themes.
  */
 
-import { APP_CONFIG } from './config.js?v=20261228i';
+import { APP_CONFIG } from './config.js?v=20261228j';
 
 const VALID_MODES = new Set(['light', 'dark', 'system']);
 let mediaQuery = null;

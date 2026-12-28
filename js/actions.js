@@ -8,10 +8,10 @@
  * - 上傳預設不分享；連結公開必須通過紅色二次確認
  */
 
-import { APP_CONFIG } from './config.js?v=20261228i';
-import { ensureAccessToken } from './auth.js?v=20261228i';
-import { addHistoryEntry, getAllFiles, getAllMeta, updateHistoryEntry } from './db.js?v=20261228i';
-import { validateUploadPlan, validateWriteBatch } from './safety-gate.js?v=20261228i';
+import { APP_CONFIG } from './config.js?v=20261228j';
+import { ensureAccessToken } from './auth.js?v=20261228j';
+import { addHistoryEntry, getAllFiles, getAllMeta, updateHistoryEntry } from './db.js?v=20261228j';
+import { validateUploadPlan, validateWriteBatch } from './safety-gate.js?v=20261228j';
 
 async function driveRequest(url, options, token) {
   const res = await fetch(url, {

@@ -1,19 +1,46 @@
 {
+  "id": "./",
   "name": "Google Drive 視覺化管理",
-  "short_name": "Drive 視覺化",
-  "description": "零後端純靜態 Google Drive 視覺化管理 PWA — 雙通道白名單隔離電腦同步區，離線優先 IndexedDB 快取。",
-  "start_url": "./index.html",
+  "short_name": "Drive 管理",
+  "description": "Google Drive 視覺化空間整理工具 — 容量地圖、分享狀態、重複檔案與久未開啟一目了然。",
+  "lang": "zh-Hant",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6fb",
-  "theme_color": "#2563eb",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#e9eff7",
+  "theme_color": "#1d5bbf",
   "orientation": "any",
   "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

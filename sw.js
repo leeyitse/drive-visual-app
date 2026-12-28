@@ -4,26 +4,32 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m3-v5';
+const CACHE_NAME = 'drive-visual-pwa-m3-v6';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=20261228i',
-  './css/visual-dashboard.css?v=20261228i',
-  './js/config.js?v=20261228i',
-  './js/theme.js?v=20261228i',
-  './js/db.js?v=20261228i',
-  './js/auth.js?v=20261228i',
-  './js/whitelist.js?v=20261228i',
-  './js/sync.js?v=20261228i',
-  './js/analyzer.js?v=20261228i',
-  './js/safety-gate.js?v=20261228i',
-  './js/actions.js?v=20261228i',
-  './js/m3-ui.js?v=20261228i',
-  './js/visual-dashboard.js?v=20261228i',
-  './js/app.js?v=20261228i',
+  './css/styles.css?v=20261228j',
+  './css/visual-dashboard.css?v=20261228j',
+  './js/config.js?v=20261228j',
+  './js/theme.js?v=20261228j',
+  './js/db.js?v=20261228j',
+  './js/auth.js?v=20261228j',
+  './js/whitelist.js?v=20261228j',
+  './js/sync.js?v=20261228j',
+  './js/analyzer.js?v=20261228j',
+  './js/safety-gate.js?v=20261228j',
+  './js/actions.js?v=20261228j',
+  './js/m3-ui.js?v=20261228j',
+  './js/visual-dashboard.js?v=20261228j',
+  './js/app.js?v=20261228j',
   './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png',
 ];
 
 self.addEventListener('install', (event) => {

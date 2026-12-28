@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2f66b0" />
+  <meta name="theme-color" content="#1d5bbf" />
   <meta name="description" content="Google Drive 視覺化空間整理工具 — 容量地圖、分享狀態、重複檔案與久未開啟檔案一目了然。" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Drive 管理" />
   <title>Google Drive 視覺化管理</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/styles.css?v=20261228i" />
-  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228i" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261228j" />
+  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228j" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -71,6 +75,7 @@
       <!-- Desktop Left Sidebar -->
       <aside class="sidebar" aria-label="主導覽">
         <div>
+          <div class="nav-section-label nav-section-first">每日看</div>
           <ul class="nav-list">
             <li>
               <button class="nav-item-btn active" type="button" data-view="overview" data-tab="overview">
@@ -108,6 +113,10 @@
                 <span class="nav-pill danger tabular" id="nav-pill-public">0 警示</span>
               </button>
             </li>
+          </ul>
+
+          <div class="nav-section-label">整理與管理</div>
+          <ul class="nav-list">
             <li>
               <button class="nav-item-btn" type="button" data-view="overview" data-tab="cleanup" data-scroll-target="section-duplicates">
                 <span class="nav-item-left">
@@ -146,7 +155,7 @@
             </li>
           </ul>
 
-          <div class="nav-section-label" style="margin-top: 14px;">更多</div>
+          <div class="nav-section-label">系統</div>
           <ul class="nav-list">
             <li>
               <button class="nav-item-btn" type="button" data-view="verify">
@@ -316,13 +325,14 @@
 
           <!-- Row 2 (Hero Visual Row): 容量地圖 + 分享狀態 -->
           <div class="hero-visual-grid mobile-sec-storage mobile-sec-share">
-            <section class="card treemap-card mobile-sec-storage" id="section-treemap">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">容量地圖</h3>
+            <section class="card treemap-card warroom-panel warroom-panel-blue mobile-sec-storage" id="section-treemap">
+              <div class="card-header warroom-panel-header">
+                <div class="warroom-panel-title-wrap">
+                  <h3 class="card-title"><span class="panel-dot panel-dot-blue" aria-hidden="true"></span>容量地圖</h3>
                   <p class="card-subtitle" id="treemap-subtitle">區塊越大占的空間越多，點一下可看裡面的資料夾</p>
                 </div>
                 <div class="treemap-breadcrumb" id="treemap-breadcrumb">
+                  <span class="panel-badge panel-badge-blue">空間分布</span>
                   <button class="btn btn-sm" id="btn-treemap-back" type="button" hidden>← 返回全部分類</button>
                 </div>
               </div>
@@ -338,12 +348,13 @@
               </div>
             </section>
 
-            <section class="card share-risk-card mobile-sec-share" id="section-share-risk">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">分享狀態</h3>
+            <section class="card share-risk-card warroom-panel warroom-panel-red mobile-sec-share" id="section-share-risk">
+              <div class="card-header warroom-panel-header">
+                <div class="warroom-panel-title-wrap">
+                  <h3 class="card-title"><span class="panel-dot panel-dot-red" aria-hidden="true"></span>分享狀態</h3>
                   <p class="card-subtitle">點色塊看對應檔案</p>
                 </div>
+                <span class="panel-badge panel-badge-red">優先檢視</span>
               </div>
 
               <div class="share-risk-body">
@@ -995,6 +1006,6 @@
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261228i"></script>
+  <script type="module" src="./js/app.js?v=20261228j"></script>
 </body>
 </html>
