@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Google Drive 視覺化管理 — 視覺總覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./css/styles.css" />
@@ -401,9 +404,9 @@
               <div class="timeline-chart" id="timeline-chart" role="group" aria-label="年份檔案分佈圖"></div>
               <div class="timeline-legend">
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                  <span class="legend-item"><span class="legend-dot" style="background: #dc2626;"></span>5 年以上未動</span>
-                  <span class="legend-item"><span class="legend-dot" style="background: #d97706;"></span>3–5 年未動</span>
-                  <span class="legend-item"><span class="legend-dot" style="background: #3b82f6;"></span>近期活躍</span>
+                  <span class="legend-item"><span class="legend-dot" style="background: var(--bar-old5);"></span>5 年以上未動</span>
+                  <span class="legend-item"><span class="legend-dot" style="background: var(--bar-old3);"></span>3–5 年未動</span>
+                  <span class="legend-item"><span class="legend-dot" style="background: var(--bar-active);"></span>近期活躍</span>
                 </div>
                 <span>點擊任一年柱狀即篩選下方卡片牆</span>
               </div>
