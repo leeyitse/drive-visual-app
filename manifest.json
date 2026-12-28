@@ -1,0 +1,19 @@
+{
+  "name": "Google Drive 視覺化管理",
+  "short_name": "Drive 視覺化",
+  "description": "零後端純靜態 Google Drive 視覺化管理 PWA — 雙通道白名單隔離電腦同步區，離線優先 IndexedDB 快取。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

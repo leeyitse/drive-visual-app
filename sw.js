@@ -1,0 +1,80 @@
+/**
+ * Service Worker — Google Drive 視覺化管理 PWA (Milestone 1)
+ * Cache-first for static app shell; network-only for Google APIs so auth/data never touch SW cache.
+ */
+
+const CACHE_NAME = 'drive-visual-pwa-m2-v1';
+const APP_SHELL_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/styles.css',
+  './css/visual-dashboard.css',
+  './js/config.js',
+  './js/theme.js',
+  './js/db.js',
+  './js/auth.js',
+  './js/whitelist.js',
+  './js/sync.js',
+  './js/mock-data.js',
+  './js/visual-dashboard.js',
+  './js/app.js',
+  './icons/icon.svg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Never cache Google API / OAuth traffic in Service Worker
+  if (
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('accounts.google.com') ||
+    url.hostname.includes('gstatic.com')
+  ) {
+    return;
+  }
+
+  // Only cache same-origin app shell assets
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
+  );
+});

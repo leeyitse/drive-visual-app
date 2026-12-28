@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="零後端純靜態 Google Drive 視覺化管理 PWA — 容量地圖 Treemap、分享風險同心圓、重複檔群組卡、雙通道白名單隔離。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Google Drive 視覺化管理 — 視覺總覽</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/visual-dashboard.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="#overview" data-view-link="overview">
+          <img class="brand-icon" src="./icons/icon.svg" alt="" width="28" height="28" />
+          <h1 class="brand-title">Google Drive 視覺化管理</h1>
+        </a>
+        <span class="mock-mode-pill" title="目前以示意圖假資料呈現版式，確認後再接真實同步資料">M2 視覺版式預覽（假資料）</span>
+        <div class="cache-status-pill" id="cache-status-pill" aria-live="polite">
+          <span class="status-dot online" id="status-dot"></span>
+          <span id="cache-status-text">IndexedDB 快取 · 14,280 檔 · 2 分鐘前增量同步</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-sm" id="btn-export-advisor" type="button">匯出摘要給顧問</button>
+
+        <button class="btn btn-primary btn-sm" id="btn-sync-now" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          <span id="btn-sync-label">立即同步</span>
+        </button>
+
+        <!-- Desktop Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="外觀主題">
+          <button class="theme-btn" type="button" data-theme-set="light" aria-pressed="false">淺色</button>
+          <button class="theme-btn" type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+          <button class="theme-btn" type="button" data-theme-set="system" aria-pressed="true">系統</button>
+        </div>
+
+        <!-- Mobile Compact Theme Cycle -->
+        <button class="btn btn-sm mobile-theme-btn" id="btn-mobile-theme" type="button" aria-label="切換外觀主題">
+          <span id="mobile-theme-label">系統</span>
+        </button>
+
+        <!-- Account / One-Click Sign-In -->
+        <button class="account-pill" id="btn-account-action" type="button">
+          <span class="status-dot online" id="auth-dot"></span>
+          <span class="account-email-text" id="account-email-text">一鍵登入</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body -->
+    <div class="app-body">
+      <!-- Desktop Left Sidebar (Exact structure of 04-desktop-light-v2.png + preserved M1 Verify) -->
+      <aside class="sidebar" aria-label="主導覽">
+        <div>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn active" type="button" data-view="overview">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                  <span>視覺總覽</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-treemap">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="M3 12h18M12 3v18" />
+                  </svg>
+                  <span>容量地圖</span>
+                </span>
+                <span class="nav-pill tabular">68.4G</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-duplicates">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>重複群組</span>
+                </span>
+                <span class="nav-pill warn tabular">38 組</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-timeline">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                  <span>多年未動</span>
+                </span>
+                <span class="nav-pill tabular">412</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="overview" data-scroll-target="section-share-risk">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <span>分享風險</span>
+                </span>
+                <span class="nav-pill danger tabular">12 紅標</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn locked" type="button" disabled title="Milestone 3 開放寫入與一鍵復原">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 7v6h6" />
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+                  </svg>
+                  <span>紀錄與 Undo</span>
+                </span>
+                <span class="nav-pill">M3</span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="nav-section-label" style="margin-top: 14px;">驗證與設定（M1 保留）</div>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn" type="button" data-view="verify">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span>白名單驗證</span>
+                </span>
+                <span class="nav-pill tabular" id="nav-pill-total">M1</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" type="button" data-view="settings">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                  <span>進階設定</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Bottom Whitelist Isolation Status Card -->
+        <div class="whitelist-guard-card" id="sidebar-whitelist-card">
+          <div class="whitelist-guard-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>雙通道白名單隔離中</span>
+          </div>
+          <div class="whitelist-guard-meta">
+            <div>通道 A：root 祖先鏈（可整理）</div>
+            <div>通道 B：別人分享（僅檢視）</div>
+            <div>電腦同步區：<strong class="tabular" id="sidebar-excluded-count">已排除 1,240 筆</strong></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main View Area -->
+      <main class="main-content">
+        <!-- Dynamic Status / Sync Progress Banner -->
+        <div class="banner banner-info" id="sync-progress-banner" hidden>
+          <div style="flex: 1;">
+            <div class="banner-title" id="sync-progress-title">正在與 Google Drive 同步中…</div>
+            <p class="banner-desc" id="sync-progress-msg">準備唯讀授權與雙通道白名單驗證…</p>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill indeterminate"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Offline / Cache Timestamp Banner -->
+        <div class="banner banner-warn" id="offline-banner" hidden>
+          <div>
+            <div class="banner-title" id="offline-banner-title">離線優先快取模式</div>
+            <p class="banner-desc" id="offline-banner-desc">目前無需 Token 即可瀏覽 IndexedDB 快取；按「立即同步」才會重新授權並更新資料。</p>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             VIEW 0: 視覺總覽 (Milestone 2 Main Visual Dashboard — Default View)
+             ================================================================ -->
+        <section class="view-panel active" id="view-overview" aria-labelledby="overview-heading">
+          <h2 class="sr-only" id="overview-heading">Google Drive 視覺總覽</h2>
+
+          <!-- Row 1: 4 Graphical KPI Cards -->
+          <div class="kpi-grid">
+            <!-- KPI 1: Storage Ring -->
+            <div class="kpi-card">
+              <div class="ring-wrap" aria-hidden="true">
+                <svg class="ring-svg" viewBox="0 0 64 64">
+                  <circle class="ring-track" cx="32" cy="32" r="25" />
+                  <circle class="ring-progress" id="ov-storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="50.26" />
+                </svg>
+                <div class="ring-label tabular" id="ov-storage-pct">68%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">已用空間（我的雲端硬碟）</div>
+                <div class="kpi-value tabular" id="ov-storage-used">68.4 <span class="unit">/ 100 GB</span></div>
+                <div class="kpi-footnote">來源：quotaBytesUsed · 不含電腦同步區</div>
+              </div>
+            </div>
+
+            <!-- KPI 2: Public Link Red Alert -->
+            <div class="kpi-card">
+              <div class="kpi-icon-box" style="background: var(--risk-public-bg); color: var(--risk-public-text);" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">公開連結紅標（優先處理）</div>
+                <div class="kpi-value danger tabular">12 <span class="unit">筆</span></div>
+                <div class="kpi-footnote">其中 3 筆開放「可編輯」</div>
+              </div>
+            </div>
+
+            <!-- KPI 3: MD5 Duplicate Groups -->
+            <div class="kpi-card">
+              <div class="kpi-icon-box warn" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">MD5 精準重複群組</div>
+                <div class="kpi-value warn tabular">38 <span class="unit">組</span></div>
+                <div class="kpi-footnote">逐組清理可釋放 4.2 GB</div>
+              </div>
+            </div>
+
+            <!-- KPI 4: 3+ Years Dormant -->
+            <div class="kpi-card">
+              <div class="kpi-icon-box accent" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">3 年以上未異動檔案</div>
+                <div class="kpi-value tabular">412 <span class="unit">檔</span></div>
+                <div class="kpi-footnote">合計佔用 11.8 GB（可點年份篩選）</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile High-Risk Priority Callout (visible < 960px, matching 05-mobile-light-v2.png) -->
+          <div class="mobile-risk-callout">
+            <h3>優先處理：高風險公開分享</h3>
+            <p>偵測到 12 個檔案開啟「知道連結即可存取」，建議先檢視或去識別化匯出摘要。</p>
+            <div class="mobile-risk-actions">
+              <button class="btn btn-sm" id="btn-mobile-filter-public" type="button" style="background: var(--danger-solid); border-color: var(--danger-solid); color: #fff;">檢視 12 筆紅標</button>
+              <button class="btn btn-sm" id="btn-mobile-export" type="button">去識別化匯出</button>
+            </div>
+          </div>
+
+          <!-- Row 2 (Hero Visual Row): Treemap (~62%) + Share Risk Concentric Chart (~38%) -->
+          <div class="hero-visual-grid">
+            <!-- Left: Treemap -->
+            <section class="card treemap-card" id="section-treemap">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">容量地圖（Treemap）</h3>
+                  <p class="card-subtitle" id="treemap-subtitle">面積＝容量大小 · 顏色＝類型 · 點任一區塊鑽進檢視資料夾</p>
+                </div>
+                <div class="treemap-breadcrumb" id="treemap-breadcrumb">
+                  <button class="btn btn-sm" id="btn-treemap-back" type="button" hidden>← 返回全部分類</button>
+                </div>
+              </div>
+
+              <div class="treemap-stage" id="treemap-stage" aria-label="容量地圖矩形樹圖"></div>
+
+              <div class="treemap-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--tm-video);"></span>影片</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--tm-archive);"></span>壓縮備份</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--tm-doc);"></span>簡報 / PDF</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--tm-image);"></span>圖片照片</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--tm-other);"></span>文件與其他</span>
+              </div>
+            </section>
+
+            <!-- Right: Share Risk Concentric Chart -->
+            <section class="card share-risk-card" id="section-share-risk">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">分享風險分佈圖</h3>
+                </div>
+                <span class="card-subtitle">點擊色塊篩選清單</span>
+              </div>
+
+              <div class="share-risk-body">
+                <div class="concentric-wrap">
+                  <svg class="concentric-svg" viewBox="0 0 160 160" role="img" aria-label="分享風險同心圓：連結公開 12、外部 29、內部共用 64">
+                    <!-- Outer Ring: Internal Org (64) -->
+                    <circle class="concentric-ring" data-risk-filter="internal" cx="80" cy="80" r="74" fill="var(--risk-internal-bg)" stroke="var(--risk-internal-text)" stroke-width="2.5" />
+                    <text class="concentric-label" x="80" y="21" fill="var(--risk-internal-text)">內部共用 64</text>
+
+                    <!-- Middle Ring: External Users (29) -->
+                    <circle class="concentric-ring" data-risk-filter="external" cx="80" cy="80" r="52" fill="var(--risk-external-bg)" stroke="var(--risk-external-text)" stroke-width="2.5" />
+                    <text class="concentric-label" x="80" y="42" fill="var(--risk-external-text)">外部 29</text>
+
+                    <!-- Inner Core: Public Link (12) -->
+                    <circle class="concentric-ring" data-risk-filter="public" cx="80" cy="80" r="30" fill="#dc2626" />
+                    <text class="concentric-core-num tabular" x="80" y="79">12</text>
+                    <text class="concentric-core-sub" x="80" y="94">公開紅標</text>
+                  </svg>
+                </div>
+
+                <div class="risk-rows">
+                  <button class="risk-row-btn public" type="button" data-risk-filter="public">
+                    <div>
+                      <div class="risk-row-title">連結公開</div>
+                      <div class="risk-row-sub">知道連結即可檢視/編輯</div>
+                    </div>
+                    <span class="risk-row-num tabular">12</span>
+                  </button>
+                  <button class="risk-row-btn external" type="button" data-risk-filter="external">
+                    <div>
+                      <div class="risk-row-title">指定外部人員</div>
+                      <div class="risk-row-sub">個人 Email 共用</div>
+                    </div>
+                    <span class="risk-row-num tabular">29</span>
+                  </button>
+                  <button class="risk-row-btn internal" type="button" data-risk-filter="internal">
+                    <div>
+                      <div class="risk-row-title">內部共用</div>
+                      <div class="risk-row-sub">同組織網域存取</div>
+                    </div>
+                    <span class="risk-row-num tabular">64</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Channel B Read-only Separation Bar -->
+              <button class="channel-b-strip" id="btn-jump-channel-b" type="button">
+                <span>🔒 別人分享給我（通道 B · 僅檢視）：<strong class="tabular">184 檔</strong></span>
+                <span class="tabular" style="font-size: 11.5px; opacity: 0.85;">鎖定唯讀 · 0 GB</span>
+              </button>
+            </section>
+          </div>
+
+          <!-- Row 3: Duplicate Group Cards (~56%) + Dormant Year Timeline (~44%) -->
+          <div class="mid-visual-grid">
+            <!-- Left: Duplicate Group Cards -->
+            <section class="card" id="section-duplicates">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">重複檔群組卡（MD5 一致 · 逐組決定）</h3>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="card-subtitle">共 38 組 · 合計可釋放 4.2 GB</span>
+                  <button class="btn btn-sm" id="btn-toggle-suspected" type="button">顯示疑似組</button>
+                </div>
+              </div>
+              <div class="dup-cards-grid" id="dup-cards-container"></div>
+            </section>
+
+            <!-- Right: Dormant Year Timeline -->
+            <section class="card" id="section-timeline">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">多年未動時間軸（點年份篩選）</h3>
+                </div>
+                <span class="card-subtitle">依 modifiedTime 分佈</span>
+              </div>
+              <div class="timeline-chart" id="timeline-chart" role="group" aria-label="年份檔案分佈圖"></div>
+              <div class="timeline-legend">
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                  <span class="legend-item"><span class="legend-dot" style="background: #dc2626;"></span>5 年以上未動</span>
+                  <span class="legend-item"><span class="legend-dot" style="background: #d97706;"></span>3–5 年未動</span>
+                  <span class="legend-item"><span class="legend-dot" style="background: #3b82f6;"></span>近期活躍</span>
+                </div>
+                <span>點擊任一年柱狀即篩選下方卡片牆</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 4: File Card Wall / Table Toggle -->
+          <section class="card" id="section-file-wall">
+            <div class="card-header">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h3 class="card-title">檔案卡片牆（待整理檢視）</h3>
+                <span class="active-filter-chip" id="wall-active-filter" hidden>
+                  <span id="wall-active-filter-text"></span>
+                  <button type="button" id="btn-clear-wall-filter" aria-label="清除篩選">×</button>
+                </span>
+              </div>
+
+              <div class="wall-controls">
+                <div class="segmented-tabs" role="tablist" aria-label="通道切換">
+                  <button class="seg-tab active" type="button" data-wall-channel="A" role="tab" aria-selected="true">我擁有的（通道 A · 可整理）</button>
+                  <button class="seg-tab" type="button" data-wall-channel="B" role="tab" aria-selected="false">🔒 別人分享給我（通道 B · 僅檢視）</button>
+                </div>
+
+                <div class="segmented-tabs" role="group" aria-label="檢視模式">
+                  <button class="seg-tab active" type="button" data-wall-mode="cards">⊞ 卡片牆</button>
+                  <button class="seg-tab" type="button" data-wall-mode="table">☰ 表格</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="wall-content"></div>
+
+            <!-- Selection Bar (Channel A only; M2 read-only preview of M3 batch actions) -->
+            <div class="selection-bar" id="wall-selection-bar">
+              <span class="selection-summary tabular" id="wall-selection-summary">已勾選 3 筆（合計 1.42 GB）</span>
+              <div class="selection-actions">
+                <button class="btn btn-sm" type="button" data-m3-preview="移至資料夾">移至資料夾 <span style="opacity:.65;">(M3)</span></button>
+                <button class="btn btn-sm" type="button" data-m3-preview="收回公開分享">收回公開分享 <span style="opacity:.65;">(M3)</span></button>
+                <button class="btn btn-sm btn-danger-outline" type="button" data-m3-preview="移至垃圾桶">移至垃圾桶 <span style="opacity:.75;">(M3)</span></button>
+              </div>
+            </div>
+
+            <div class="m3-readonly-preview">
+              <span><strong>✓ M2 全程唯讀保護中</strong>：目前僅申請 <code class="mono">drive.metadata.readonly</code>；所有寫入、移至垃圾桶與安全閘門確認視窗將於 M3 才開放。</span>
+              <span class="tabular">雙通道白名單校驗：通道 A 專屬 · 0 筆電腦同步區</span>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================================================================
+             VIEW 1: 白名單驗證頁 (Preserved M1 Verification Page)
+             ================================================================ -->
+        <section class="view-panel" id="view-verify" aria-labelledby="verify-heading">
+          <h2 class="sr-only" id="verify-heading">白名單驗證總覽</h2>
+
+          <!-- Client ID Setup Notice (Shown only on Verify/Settings if placeholder is active) -->
+          <div class="banner banner-warn" id="client-id-banner" hidden>
+            <div>
+              <div class="banner-title">尚未填入你的 Google OAuth Client ID</div>
+              <p class="banner-desc">
+                請將你的 Google Cloud Web OAuth Client ID 預填於 <code class="mono">js/config.js</code> 的 <code class="mono">DEFAULT_CLIENT_ID</code>，或前往「進階設定」本機覆寫即可一鍵登入。
+              </p>
+            </div>
+            <button class="btn btn-sm" type="button" id="btn-goto-settings-from-banner">前往進階設定</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="ring-wrap" aria-hidden="true">
+                <svg class="ring-svg" viewBox="0 0 64 64">
+                  <circle class="ring-track" cx="32" cy="32" r="25" />
+                  <circle class="ring-progress" id="storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08" />
+                </svg>
+                <div class="ring-label tabular" id="storage-ring-pct">0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">已用空間（我的雲端硬碟）</div>
+                <div class="kpi-value tabular" id="kpi-storage-used">0 B <span class="unit" id="kpi-storage-limit">/ —</span></div>
+                <div class="kpi-footnote">來源：quotaBytesUsed · 不含電腦同步區</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-box accent" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">通道 A · 我擁有的</div>
+                <div class="kpi-value tabular" id="kpi-channel-a">0 <span class="unit">檔</span></div>
+                <div class="kpi-footnote">ownedByMe=true 且祖先鏈回 root</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-box readonly" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">通道 B · 別人分享給我</div>
+                <div class="kpi-value tabular" id="kpi-channel-b">0 <span class="unit">檔</span></div>
+                <div class="kpi-footnote">僅檢視通道 · 不計我的空間</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-box safe" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">已排除（電腦同步區／孤兒）</div>
+                <div class="kpi-value tabular" id="kpi-excluded">0 <span class="unit">檔</span></div>
+                <div class="kpi-footnote">同步層直接丟棄 · 零資料寫入</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="verify-grid">
+            <article class="channel-card channel-a">
+              <div class="channel-header">
+                <span class="channel-badge a">通道 A · 我的雲端硬碟</span>
+                <span class="tag safe">已納入快取</span>
+              </div>
+              <div class="channel-count tabular" id="verify-count-a">0</div>
+              <p class="channel-desc">
+                合計容量：<strong class="tabular" id="verify-bytes-a">0 B</strong>（僅計算通道 A 之 <code class="mono">quotaBytesUsed</code>）
+              </p>
+              <ul class="channel-rule-list">
+                <li>判定條件：<code class="mono">ownedByMe = true</code> 且父層鏈可追溯回 <code class="mono">root</code></li>
+                <li>捷徑（shortcut）依 <code class="mono">targetId</code> 原檔判定通道</li>
+              </ul>
+            </article>
+
+            <article class="channel-card channel-b">
+              <div class="channel-header">
+                <span class="channel-badge b">通道 B · 別人分享給我</span>
+                <span class="tag readonly">🔒 僅檢視</span>
+              </div>
+              <div class="channel-count tabular" id="verify-count-b">0</div>
+              <p class="channel-desc">獨立檢視通道，鎖定唯讀、不計入個人已用容量、不進入整理清單。</p>
+              <ul class="channel-rule-list">
+                <li>判定條件：<code class="mono">ownedByMe = false</code> 且含 <code class="mono">sharedWithMeTime</code> / <code class="mono">sharingUser</code></li>
+              </ul>
+            </article>
+
+            <article class="channel-card channel-excluded">
+              <div class="channel-header">
+                <span class="channel-badge excluded">已排除 · 電腦同步區／孤兒檔</span>
+                <span class="tag safe">✓ 同步層丟棄</span>
+              </div>
+              <div class="channel-count tabular" id="verify-count-excluded">0</div>
+              <p class="channel-desc" id="verify-excluded-note">兩通道皆不符合之項目已於同步層直接丟棄，不寫入 IndexedDB、不列清單、不計統計。</p>
+              <ul class="channel-rule-list">
+                <li>不靠資料夾名稱比對，改電腦名稱仍 100% 隔離</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="detail-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">容量口徑對照 &amp; 唯讀欄位實測</h3>
+                  <p class="card-subtitle">供 M1 驗收核對 Drive 官方空間與 <code class="mono">permissions</code> 回傳狀態</p>
+                </div>
+                <button class="btn btn-sm" id="btn-force-full-scan" type="button">強制全量重掃</button>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span class="metric-key">通道 A 合計（quotaBytesUsed，不含電腦同步區）</span>
+                  <span class="metric-val tabular" id="diag-channel-a-bytes">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Drive 官方 usageInDrive（含電腦同步區）</span>
+                  <span class="metric-val tabular" id="diag-official-drive-usage">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Google 帳號總已用 / 總配額（about.storageQuota）</span>
+                  <span class="metric-val tabular" id="diag-official-total">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">我的雲端硬碟 Root ID</span>
+                  <span class="metric-val mono" id="diag-root-id">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">permissions 欄位實測（drive.metadata.readonly）</span>
+                  <span class="metric-val" id="diag-permissions-status">尚未同步</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">同步狀態 &amp; 登入續期體感紀錄</h3>
+                  <p class="card-subtitle">離線可讀快取；紀錄 Token 效期與重連耗時</p>
+                </div>
+                <span class="tag" id="diag-sync-type-badge">未同步</span>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span class="metric-key">資料截至時間</span>
+                  <span class="metric-val tabular" id="diag-last-sync-at">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">增量同步游標（startPageToken）</span>
+                  <span class="metric-val mono" id="diag-page-token">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">最近同步耗時 / 變更筆數</span>
+                  <span class="metric-val tabular" id="diag-sync-duration">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">目前 OAuth Token 狀態</span>
+                  <span class="metric-val tabular" id="diag-token-state">未取得（可離線瀏覽快取）</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">累計登入 / 續期次數與最近耗時</span>
+                  <span class="metric-val tabular" id="diag-token-audit">0 次登入 · 0 次續期</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: 進階設定 (Preserved M1 Advanced Settings)
+             ================================================================ -->
+        <section class="view-panel" id="view-settings" aria-labelledby="settings-heading">
+          <div class="detail-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="settings-heading">進階設定：OAuth Client ID 覆寫</h2>
+                  <p class="card-subtitle">Client ID 預設預填於 <code class="mono">js/config.js</code>；一般使用無需調整，僅在切換測試專案時於此覆寫。</p>
+                </div>
+              </div>
+
+              <form id="client-id-form">
+                <div class="form-group">
+                  <label class="form-label" for="input-default-client-id">設定檔預填 Client ID（唯讀參考）</label>
+                  <input class="form-input mono" id="input-default-client-id" type="text" readonly />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="input-override-client-id">本機覆寫 Client ID（選填）</label>
+                  <input class="form-input mono" id="input-override-client-id" type="text" placeholder="留空則使用設定檔預填值（xxxxxx.apps.googleusercontent.com）" />
+                  <div class="form-help">OAuth Client ID 本身公開、不含金鑰，由 Google Cloud 授權來源網域與測試使用者名單控管。</div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">儲存覆寫設定</button>
+                  <button class="btn" type="button" id="btn-reset-client-id">恢復使用預填值</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">快取隱私、外觀與安全邊界</h3>
+                  <p class="card-subtitle">登出會立即撤銷記憶體 Token 並清空所有 IndexedDB 快取</p>
+                </div>
+              </div>
+
+              <div class="metric-list" style="margin-bottom: 16px;">
+                <div class="metric-row">
+                  <span class="metric-key">OAuth 授權範圍（寫死鎖定）</span>
+                  <span class="metric-val mono">drive.metadata.readonly</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">API 等級與後端架構</span>
+                  <span class="metric-val">標準級免費 · 零自建伺服器</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">目前 IndexedDB 快取筆數</span>
+                  <span class="metric-val tabular" id="settings-cache-count">0 檔</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">外觀模式（本裝置獨立記憶）</span>
+                <div class="form-actions">
+                  <button class="btn btn-sm" type="button" data-theme-set="light">淺色</button>
+                  <button class="btn btn-sm" type="button" data-theme-set="dark">深色</button>
+                  <button class="btn btn-sm" type="button" data-theme-set="system">跟隨系統</button>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn" type="button" id="btn-clear-cache">清除本機快取</button>
+                <button class="btn btn-danger-outline" type="button" id="btn-sign-out">登出並清除快取</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (Matching 05-mobile-light-v2.png) -->
+    <nav class="mobile-nav" aria-label="手機版導覽">
+      <button class="mobile-nav-btn active" type="button" data-view="overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>總覽</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-view="overview" data-scroll-target="section-treemap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 12h18M12 3v18" />
+        </svg>
+        <span>容量地圖</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-view="verify">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <span>白名單</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-view="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>設定</span>
+      </button>
+    </nav>
+
+    <!-- Advisor Export Modal (De-identified by default per spec v2 §5) -->
+    <div class="modal-backdrop" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h3 class="card-title" id="export-modal-title">匯出健檢摘要給顧問（不自動外傳）</h3>
+            <p class="card-subtitle">僅產生本機文字／檔案，由你自行決定是否分享；預設開啟檔名去識別化遮罩。</p>
+          </div>
+          <button class="btn btn-sm" id="btn-close-export-modal" type="button">關閉</button>
+        </div>
+        <div class="modal-body">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="chk-mask-filenames" checked />
+              <span>檔名遮罩（去識別化，預設開啟）</span>
+            </label>
+            <div class="segmented-tabs" role="group" aria-label="匯出格式">
+              <button class="seg-tab active" type="button" data-export-format="markdown">Markdown</button>
+              <button class="seg-tab" type="button" data-export-format="json">JSON</button>
+            </div>
+          </div>
+          <pre class="modal-pre" id="export-preview-text"></pre>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-sm" id="btn-copy-export" type="button">複製內容</button>
+          <button class="btn btn-primary btn-sm" id="btn-download-export" type="button">下載檔案</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

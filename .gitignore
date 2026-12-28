@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+
+# Keep spec documents, mockups, tests, and internal relay notes local only
+docs/
+tests/
+PROGRESS.md
