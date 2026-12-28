@@ -7,23 +7,23 @@
 
 export const APP_CONFIG = Object.freeze({
   APP_NAME: 'Google Drive 視覺化管理',
-  MILESTONE: 'M1',
-  VERSION: '1.0.0-m1',
+  MILESTONE: 'M3',
+  VERSION: '1.0.0-m3',
 
   /**
    * 預填 Google Cloud OAuth 2.0 Web Client ID。
    * OAuth Client ID 本身屬公開識別碼（無 Client Secret），由 GCP 授權來源網域與測試使用者名單管控。
-   * 請將下方預設值替換為你的實際 Client ID，或在 App「進階設定」中暫時覆寫。
    */
   DEFAULT_CLIENT_ID: '141719657874-778u71flv1uvd8vhqhovi4h6oftr6b8q.apps.googleusercontent.com',
 
   /**
-   * 硬規則：M1–M2 全程唯讀，只申請 drive.metadata.readonly。
-   * 禁止寫入、刪除、移動、修改分享權限。
+   * Milestone 3：升級 drive 完整權限（支援移到資料夾、移到垃圾桶、取消公開分享、上傳與開分享）。
+   * 仍嚴格遵守：只進垃圾桶不永久刪除、安全閘門二次白名單校驗、電腦同步區整區排除。
    */
-  OAUTH_SCOPE: 'https://www.googleapis.com/auth/drive.metadata.readonly',
+  OAUTH_SCOPE: 'https://www.googleapis.com/auth/drive',
 
   DRIVE_API_BASE: 'https://www.googleapis.com/drive/v3',
+  DRIVE_UPLOAD_BASE: 'https://www.googleapis.com/upload/drive/v3',
   STORAGE_KEY_CLIENT_ID_OVERRIDE: 'drive_visual_client_id_override',
   STORAGE_KEY_THEME: 'drive_visual_theme_v2',
 });

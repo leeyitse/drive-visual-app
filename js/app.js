@@ -16,6 +16,7 @@ import { getTokenState, requestAccessToken, revokeToken } from './auth.js';
 import { runSync } from './sync.js';
 import { analyzeDriveData } from './analyzer.js';
 import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js';
+import { initM3Ui, openSafetyGate, renderHistoryView } from './m3-ui.js';
 
 const state = {
   activeView: 'overview',
@@ -126,6 +127,10 @@ function switchView(viewName, scrollTargetId = null, tabName = null) {
     btn.classList.toggle('active', btn.dataset.tab === resolvedTab);
   });
 
+  if (viewName === 'history') {
+    renderHistoryView().catch(() => {});
+  }
+
   const isMobile = window.matchMedia('(max-width: 960px)').matches;
   if (scrollTargetId && !isMobile) {
     requestAnimationFrame(() => {
@@ -202,6 +207,23 @@ function renderAll() {
     }
   } else {
     offlineBanner.hidden = true;
+  }
+
+  // M3 scope upgrade guidance banner (shown when previously synced under read-only scope)
+  const reauthBanner = document.getElementById('m3-reauth-banner');
+  const hasFullDriveScope = meta.lastGrantedScope === APP_CONFIG.OAUTH_SCOPE;
+  if (reauthBanner) {
+    reauthBanner.hidden = !(meta.lastSyncAt && !hasFullDriveScope);
+  }
+  const settingsPermEl = document.getElementById('settings-permission-status');
+  if (settingsPermEl) {
+    if (!meta.lastSyncAt) {
+      settingsPermEl.textContent = '尚未登入授權';
+    } else if (hasFullDriveScope) {
+      settingsPermEl.textContent = '完整整理權限（移到垃圾桶、移動、分享、上傳）';
+    } else {
+      settingsPermEl.textContent = '舊版唯讀權限（請點上方「重新授權整理功能」）';
+    }
   }
 
   // Account pill
@@ -557,6 +579,15 @@ function bindEvents() {
   document.getElementById('btn-force-full-scan')?.addEventListener('click', () => handleSync({ forceFull: true }));
   document.getElementById('btn-account-action')?.addEventListener('click', handleAccountAction);
   document.getElementById('btn-goto-settings-from-banner')?.addEventListener('click', () => switchView('settings', null, 'more'));
+  document.getElementById('btn-m3-reauth')?.addEventListener('click', async () => {
+    try {
+      await requestAccessToken({ prompt: 'consent', isRenewal: true });
+      await handleSync({ forceFull: false });
+      showToast('已完成整理權限授權，現在可以移動、移到垃圾桶、取消公開分享或上傳檔案。', 'safe');
+    } catch (err) {
+      showToast(err.message || '重新授權失敗，請再試一次。', 'danger');
+    }
+  });
 
   // Advanced Settings form
   document.getElementById('client-id-form')?.addEventListener('submit', (e) => {
@@ -601,9 +632,29 @@ async function init() {
   initTheme(updateThemeControls);
   hydrateSettingsForm();
   bindEvents();
-  initVisualDashboard({ onNotify: showToast, onTriggerSignIn: handleAccountAction });
+  initVisualDashboard({
+    onNotify: showToast,
+    onTriggerSignIn: handleAccountAction,
+    onRequestAction: (actionType, fileIds) => openSafetyGate(actionType, fileIds),
+  });
+  initM3Ui({
+    onNotify: showToast,
+    onAfterMutation: async () => {
+      try {
+        if (navigator.onLine && getTokenState().isValid) {
+          await handleSync({ forceFull: false });
+        } else {
+          await loadFromIndexedDb();
+        }
+      } catch {
+        await loadFromIndexedDb();
+      }
+      await renderHistoryView();
+    },
+  });
   registerServiceWorker();
   await loadFromIndexedDb();
+  await renderHistoryView();
 }
 
 init();

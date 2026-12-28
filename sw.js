@@ -4,13 +4,13 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m2-v12';
+const CACHE_NAME = 'drive-visual-pwa-m3-v1';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=20261228d',
-  './css/visual-dashboard.css?v=20261228d',
+  './css/styles.css?v=20261228e',
+  './css/visual-dashboard.css?v=20261228e',
   './js/config.js',
   './js/theme.js',
   './js/db.js',
@@ -18,8 +18,11 @@ const APP_SHELL_ASSETS = [
   './js/whitelist.js',
   './js/sync.js',
   './js/analyzer.js',
+  './js/safety-gate.js',
+  './js/actions.js',
+  './js/m3-ui.js',
   './js/visual-dashboard.js',
-  './js/app.js?v=20261228d',
+  './js/app.js?v=20261228e',
   './icons/icon.svg',
 ];
 

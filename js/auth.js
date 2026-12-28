@@ -125,11 +125,14 @@ export function requestAccessToken({ prompt = '', isRenewal = false } = {}) {
       accessToken = response.access_token;
       tokenExpiresAt = Date.now() + expiresInSec * 1000;
 
+      const grantedScope = response.scope || APP_CONFIG.OAUTH_SCOPE;
+      await setMeta('lastGrantedScope', grantedScope);
       const audit = await recordTokenAudit(isRenewal ? 'renewal' : 'signin', durationMs, expiresInSec);
       resolve({
         accessToken,
         expiresAt: tokenExpiresAt,
         durationMs,
+        grantedScope,
         audit,
       });
     };

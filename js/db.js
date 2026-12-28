@@ -12,7 +12,12 @@ const DB_VERSION = 1;
 const STORE_FILES = 'files';
 const STORE_META = 'meta';
 
+const HISTORY_DB_NAME = 'drive-visual-app-history';
+const HISTORY_DB_VERSION = 1;
+const STORE_HISTORY = 'history';
+
 let dbPromise = null;
+let historyDbPromise = null;
 
 export function openDb() {
   if (dbPromise) return dbPromise;
@@ -32,7 +37,14 @@ export function openDb() {
       }
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     request.onerror = () => {
       dbPromise = null;
       reject(request.error || new Error('無法開啟 IndexedDB'));
@@ -40,6 +52,37 @@ export function openDb() {
   });
 
   return dbPromise;
+}
+
+export function openHistoryDb() {
+  if (historyDbPromise) return historyDbPromise;
+
+  historyDbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(HISTORY_DB_NAME, HISTORY_DB_VERSION);
+
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_HISTORY)) {
+        const histStore = db.createObjectStore(STORE_HISTORY, { keyPath: 'id' });
+        histStore.createIndex('createdAt', 'createdAt', { unique: false });
+      }
+    };
+
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        historyDbPromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      historyDbPromise = null;
+      reject(request.error || new Error('無法開啟整理紀錄 IndexedDB'));
+    };
+  });
+
+  return historyDbPromise;
 }
 
 export async function getAllFiles() {
@@ -63,7 +106,6 @@ export async function replaceAllFiles(whitelistedFiles) {
     store.clear();
 
     for (const file of whitelistedFiles) {
-      // Defensive guard: never allow non-whitelisted items into IndexedDB
       if (file.channel !== 'A' && file.channel !== 'B') {
         continue;
       }
@@ -124,16 +166,52 @@ export async function getAllMeta() {
   });
 }
 
-/**
- * Completely wipes all cached files and metadata (called on sign-out or manual cache clear).
- */
-export async function clearAllCache() {
-  const db = await openDb();
+export async function addHistoryEntry(entry) {
+  const db = await openHistoryDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([STORE_FILES, STORE_META], 'readwrite');
-    tx.objectStore(STORE_FILES).clear();
-    tx.objectStore(STORE_META).clear();
-    tx.oncomplete = () => resolve();
+    const tx = db.transaction(STORE_HISTORY, 'readwrite');
+    tx.objectStore(STORE_HISTORY).put(entry);
+    tx.oncomplete = () => resolve(entry);
     tx.onerror = () => reject(tx.error);
   });
+}
+
+export async function updateHistoryEntry(entry) {
+  return addHistoryEntry(entry);
+}
+
+export async function getAllHistory() {
+  const db = await openHistoryDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_HISTORY, 'readonly');
+    const req = tx.objectStore(STORE_HISTORY).getAll();
+    req.onsuccess = () => {
+      const list = req.result || [];
+      list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      resolve(list);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/**
+ * Completely wipes all cached files, metadata, and local operation history (called on sign-out or manual clear).
+ */
+export async function clearAllCache() {
+  const [db, histDb] = await Promise.all([openDb(), openHistoryDb()]);
+  await Promise.all([
+    new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_FILES, STORE_META], 'readwrite');
+      tx.objectStore(STORE_FILES).clear();
+      tx.objectStore(STORE_META).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }),
+    new Promise((resolve, reject) => {
+      const tx = histDb.transaction(STORE_HISTORY, 'readwrite');
+      tx.objectStore(STORE_HISTORY).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }),
+  ]);
 }

@@ -12,6 +12,7 @@ let currentAnalysis = null;
 let hoveredRiskKey = null;
 let notifyFn = () => {};
 let triggerSignInFn = () => {};
+let requestActionFn = () => {};
 
 const visState = {
   drilledCategoryId: null,
@@ -490,13 +491,15 @@ function renderDuplicateCards() {
   container.querySelectorAll('[data-dup-mark]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const gid = btn.dataset.dupMark;
-      if (visState.markedDupGroups.has(gid)) {
-        visState.markedDupGroups.delete(gid);
-      } else {
-        visState.markedDupGroups.add(gid);
-        notifyFn('已加入待清理清單（目前只能看，實際清理功能之後才開放）。', 'safe');
+      const group = currentAnalysis?.duplicateGroups?.find((g) => g.id === gid);
+      if (!group) return;
+      const keepId = visState.keepSelectionByGroup[gid] || group.items[0]?.id;
+      const extraIds = group.items.filter((it) => it.id !== keepId).map((it) => it.id);
+      if (extraIds.length === 0) {
+        notifyFn('這組沒有多餘的檔案可清理。', 'warn');
+        return;
       }
-      renderDuplicateCards();
+      requestActionFn('trash', extraIds);
     });
   });
 }
@@ -872,9 +875,10 @@ export function updateVisualDashboard(analysis) {
   renderAllVisuals();
 }
 
-export function initVisualDashboard({ onNotify, onTriggerSignIn } = {}) {
+export function initVisualDashboard({ onNotify, onTriggerSignIn, onRequestAction } = {}) {
   if (typeof onNotify === 'function') notifyFn = onNotify;
   if (typeof onTriggerSignIn === 'function') triggerSignInFn = onTriggerSignIn;
+  if (typeof onRequestAction === 'function') requestActionFn = onRequestAction;
 
   document.getElementById('btn-onboarding-signin')?.addEventListener('click', () => {
     triggerSignInFn();
@@ -956,12 +960,15 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn } = {}) {
     renderAllVisuals();
   });
 
-  document.querySelectorAll('[data-m3-preview]').forEach((btn) => {
+  document.querySelectorAll('[data-m3-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      notifyFn(
-        `「${btn.dataset.m3Preview}」之後才會開放，目前只能看、不能改。`,
-        'warn'
-      );
+      const actionType = btn.dataset.m3Action;
+      const ids = Array.from(visState.selectedIds);
+      if (ids.length === 0) {
+        notifyFn('請先勾選至少一個「我擁有的檔案」。', 'warn');
+        return;
+      }
+      requestActionFn(actionType, ids);
     });
   });
 
