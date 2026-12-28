@@ -1,31 +1,35 @@
 /**
- * Visual Dashboard Controller (Plain Traditional Chinese Copy, Mock Layout Preview)
+ * Visual Dashboard Controller — Real IndexedDB Data (Milestone 2 Phase 2)
+ * Consumes output of js/analyzer.js strictly (zero mock data, strictly read-only).
  */
 
-import { MOCK_OVERVIEW } from './mock-data.js';
+import { formatBytes } from './analyzer.js';
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
+const WALL_PAGE_SIZE = 24;
+
+let currentAnalysis = null;
+let hoveredRiskKey = null;
+let notifyFn = () => {};
+let triggerSignInFn = () => {};
 
 const visState = {
   drilledCategoryId: null,
+  drilledFolderPath: null,
   activeRiskFilter: null,
   activeYearKey: null,
   wallChannel: 'A',
   wallMode: 'cards',
+  wallSearch: '',
+  wallLimit: WALL_PAGE_SIZE,
   showSuspectedDups: false,
-  selectedIds: new Set(
-    MOCK_OVERVIEW.files.filter((f) => f.defaultSelected).map((f) => f.id)
-  ),
+  showAllDups: false,
+  selectedIds: new Set(),
   markedDupGroups: new Set(),
-  keepSelectionByGroup: Object.fromEntries(
-    MOCK_OVERVIEW.duplicateGroups.map((g) => [
-      g.id,
-      g.items.find((i) => i.keep)?.id || g.items[0].id,
-    ])
-  ),
+  keepSelectionByGroup: {},
   exportMaskEnabled: true,
   exportFormat: 'markdown',
 };
-
-let notifyFn = () => {};
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -35,14 +39,6 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function formatBytesCompact(bytes) {
-  const num = Number(bytes || 0);
-  if (num <= 0) return '0 B';
-  if (num >= 1e9) return `${(num / 1e9).toFixed(2)} GB`;
-  if (num >= 1e6) return `${(num / 1e6).toFixed(1)} MB`;
-  return `${Math.round(num / 1e3)} KB`;
-}
-
 function maskFilename(name, idx) {
   const dot = name.lastIndexOf('.');
   const ext = dot > 0 ? name.slice(dot) : '';
@@ -50,23 +46,121 @@ function maskFilename(name, idx) {
 }
 
 /* ==========================================================================
-   1. 容量地圖（Treemap）
+   0. KPIs & Sidebar Counters
+   ========================================================================== */
+
+function renderOverviewKpis() {
+  const a = currentAnalysis;
+  if (!a) return;
+
+  // Onboarding banner when not synced yet
+  const emptyBanner = document.getElementById('overview-empty-banner');
+  if (emptyBanner) emptyBanner.hidden = a.hasSyncedData;
+
+  // Storage Ring & KPI 1
+  const offset = RING_CIRCUMFERENCE * (1 - a.storage.percent / 100);
+  const ringArc = document.getElementById('ov-storage-ring-arc');
+  if (ringArc) ringArc.style.strokeDashoffset = String(offset.toFixed(2));
+
+  const pctEl = document.getElementById('ov-storage-pct');
+  if (pctEl) pctEl.textContent = `${a.storage.percent}%`;
+
+  const usedEl = document.getElementById('ov-storage-used');
+  if (usedEl) {
+    usedEl.innerHTML = `${escapeHtml(a.storage.usedLabel)} <span class="unit">/ ${escapeHtml(a.storage.limitLabel)}</span>`;
+  }
+
+  // KPI 2: Public Link Alert
+  const pubEl = document.getElementById('ov-kpi-public');
+  const pubSubEl = document.getElementById('ov-kpi-public-sub');
+  if (pubEl) pubEl.innerHTML = `${a.kpis.publicLinkCount.toLocaleString()} <span class="unit">個</span>`;
+  if (pubSubEl) {
+    pubSubEl.textContent = !a.hasSyncedData
+      ? '登入同步後自動檢查'
+      : a.kpis.publicEditableCount > 0
+        ? `其中 ${a.kpis.publicEditableCount} 個開放「可編輯」`
+        : '目前沒有開放編輯的公開連結';
+  }
+
+  // KPI 3: Duplicate Groups
+  const dupEl = document.getElementById('ov-kpi-dups');
+  const dupSubEl = document.getElementById('ov-kpi-dups-sub');
+  if (dupEl) dupEl.innerHTML = `${a.kpis.duplicateGroupCount.toLocaleString()} <span class="unit">組</span>`;
+  if (dupSubEl) {
+    dupSubEl.textContent = a.kpis.duplicateGroupCount > 0
+      ? `清掉多餘的可空出 ${a.kpis.duplicateReclaimableLabel}`
+      : '目前沒有完全重複的檔案';
+  }
+
+  // KPI 4: 3+ Years Dormant
+  const dorEl = document.getElementById('ov-kpi-dormant');
+  const dorSubEl = document.getElementById('ov-kpi-dormant-sub');
+  if (dorEl) dorEl.innerHTML = `${a.kpis.dormantCount.toLocaleString()} <span class="unit">個</span>`;
+  if (dorSubEl) {
+    dorSubEl.textContent = a.kpis.dormantCount > 0
+      ? `共占 ${a.kpis.dormantLabel}，點年份可篩選`
+      : '沒有超過 3 年未異動的檔案';
+  }
+
+  // Sidebar Live Badges
+  const pStorage = document.getElementById('nav-pill-storage');
+  const pDups = document.getElementById('nav-pill-dups');
+  const pDormant = document.getElementById('nav-pill-dormant');
+  const pPublic = document.getElementById('nav-pill-public');
+  if (pStorage) pStorage.textContent = a.storage.usedLabel;
+  if (pDups) pDups.textContent = `${a.kpis.duplicateGroupCount} 組`;
+  if (pDormant) pDormant.textContent = `${a.kpis.dormantCount.toLocaleString()} 個`;
+  if (pPublic) pPublic.textContent = `${a.kpis.publicLinkCount} 警示`;
+
+  // Mobile Red Callout
+  const mobileCallout = document.getElementById('mobile-risk-callout');
+  if (mobileCallout) {
+    mobileCallout.hidden = !a.hasSyncedData || a.kpis.publicLinkCount === 0;
+    const desc = document.getElementById('mobile-risk-desc');
+    const btn = document.getElementById('btn-mobile-filter-public');
+    if (desc) {
+      desc.textContent = `有 ${a.kpis.publicLinkCount} 個檔案只要有連結就能看或編輯，建議先檢查或匯出摘要。`;
+    }
+    if (btn) btn.textContent = `看這 ${a.kpis.publicLinkCount} 個檔案`;
+  }
+}
+
+/* ==========================================================================
+   1. 容量地圖（Treemap — 真實比例）
    ========================================================================== */
 
 function renderTreemap() {
   const stage = document.getElementById('treemap-stage');
   const subtitle = document.getElementById('treemap-subtitle');
   const backBtn = document.getElementById('btn-treemap-back');
-  if (!stage) return;
+  if (!stage || !currentAnalysis) return;
+
+  if (!currentAnalysis.hasSyncedData) {
+    stage.classList.remove('drilled');
+    backBtn.hidden = true;
+    subtitle.textContent = '區塊越大占的空間越多，點一下可看裡面的資料夾';
+    stage.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <h3>尚未同步資料</h3>
+        <p>點右上角「一鍵登入」後，這裡會依實際容量繪製你的空間分佈地圖。</p>
+      </div>
+    `;
+    return;
+  }
 
   const drilledCat = visState.drilledCategoryId
-    ? MOCK_OVERVIEW.treemap.find((c) => c.id === visState.drilledCategoryId)
+    ? currentAnalysis.treemap.find((c) => c.id === visState.drilledCategoryId)
     : null;
 
   if (drilledCat) {
     stage.classList.add('drilled');
     backBtn.hidden = false;
-    subtitle.textContent = `目前檢視：${drilledCat.name}（${drilledCat.sizeGB} GB，占 ${drilledCat.percent}%）`;
+    subtitle.textContent = `目前檢視：${drilledCat.name}（${drilledCat.sizeLabel}，占 ${drilledCat.percent}%）`;
+
+    if (drilledCat.children.length === 0) {
+      stage.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><h3>這個分類目前沒有檔案</h3></div>`;
+      return;
+    }
 
     stage.innerHTML = drilledCat.children
       .map(
@@ -77,7 +171,7 @@ function renderTreemap() {
             <span class="tm-pct tabular">${child.percent}%</span>
           </div>
           <div class="tm-bottom">
-            <div class="tm-size tabular">${child.sizeGB} GB</div>
+            <div class="tm-size tabular">${escapeHtml(child.sizeLabel)}</div>
             <div class="tm-sub">${escapeHtml(child.subtitle)}</div>
           </div>
         </button>
@@ -87,6 +181,9 @@ function renderTreemap() {
 
     stage.querySelectorAll('[data-tm-folder]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        visState.drilledFolderPath = btn.dataset.tmFolder;
+        visState.wallLimit = WALL_PAGE_SIZE;
+        renderWall();
         notifyFn(`已篩選資料夾 ${btn.dataset.tmFolder}`, 'safe');
         document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -98,21 +195,50 @@ function renderTreemap() {
   backBtn.hidden = true;
   subtitle.textContent = '區塊越大占的空間越多，點一下可看裡面的資料夾';
 
-  const byCol = (col) => MOCK_OVERVIEW.treemap.find((c) => c.column === col);
-  const archive = byCol('left-top');
-  const doc = byCol('left-bottom');
-  const video = byCol('middle');
-  const image = byCol('right-top');
-  const other = byCol('right-bottom');
+  // Arrange the 5 real categories sorted by sizeBytes into 3 proportional columns
+  const cats = currentAnalysis.treemap;
+  const totalBytes = cats.reduce((s, c) => s + c.sizeBytes, 0);
 
-  const blockHtml = (item, ratioClass) => `
-    <button class="tm-block ${item.colorKey} ${ratioClass}" type="button" data-tm-cat="${item.id}">
+  if (totalBytes === 0) {
+    stage.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <h3>目前沒有占用空間的檔案</h3>
+        <p>線上文件（Google 文件／試算表／簡報）若不計入空間配額，容量會顯示為 0 B。</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Largest takes middle full column; 2nd & 3rd take left; 4th & 5th take right
+  const cMid = cats[0];
+  const cLeftTop = cats[1];
+  const cLeftBot = cats[2];
+  const cRightTop = cats[3];
+  const cRightBot = cats[4];
+
+  const leftSum = Math.max(1, cLeftTop.sizeBytes + cLeftBot.sizeBytes);
+  const midSum = Math.max(1, cMid.sizeBytes);
+  const rightSum = Math.max(1, cRightTop.sizeBytes + cRightBot.sizeBytes);
+
+  // Clamp column weights so small categories remain clickable & legible
+  const colW1 = Math.max(26, Math.round((leftSum / totalBytes) * 100));
+  const colW2 = Math.max(28, Math.round((midSum / totalBytes) * 100));
+  const colW3 = Math.max(22, Math.round((rightSum / totalBytes) * 100));
+  stage.style.gridTemplateColumns = `${colW1}fr ${colW2}fr ${colW3}fr`;
+
+  const leftTopFlex = Math.max(30, Math.round((cLeftTop.sizeBytes / leftSum) * 100));
+  const leftBotFlex = Math.max(30, 100 - leftTopFlex);
+  const rightTopFlex = Math.max(32, Math.round((cRightTop.sizeBytes / rightSum) * 100));
+  const rightBotFlex = Math.max(32, 100 - rightTopFlex);
+
+  const blockHtml = (item, flexVal) => `
+    <button class="tm-block ${item.colorKey}" style="flex: ${flexVal};" type="button" data-tm-cat="${item.id}">
       <div class="tm-top">
         <span class="tm-name">${escapeHtml(item.name)}</span>
         <span class="tm-pct tabular">${item.percent}%</span>
       </div>
       <div class="tm-bottom">
-        <div class="tm-size tabular">${item.sizeGB} GB</div>
+        <div class="tm-size tabular">${escapeHtml(item.sizeLabel)}</div>
         <div class="tm-sub">${escapeHtml(item.subtitle)}</div>
       </div>
     </button>
@@ -120,24 +246,26 @@ function renderTreemap() {
 
   stage.innerHTML = `
     <div class="treemap-col">
-      ${blockHtml(archive, 'ratio-58')}
-      ${blockHtml(doc, 'ratio-42')}
+      ${blockHtml(cLeftTop, leftTopFlex)}
+      ${blockHtml(cLeftBot, leftBotFlex)}
     </div>
     <div class="treemap-col">
-      ${blockHtml(video, 'span-full')}
+      ${blockHtml(cMid, 1)}
     </div>
     <div class="treemap-col">
-      ${blockHtml(image, 'ratio-66')}
-      ${blockHtml(other, 'ratio-34')}
+      ${blockHtml(cRightTop, rightTopFlex)}
+      ${blockHtml(cRightBot, rightBotFlex)}
     </div>
   `;
 
   stage.querySelectorAll('[data-tm-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       visState.drilledCategoryId = btn.dataset.tmCat;
+      visState.drilledFolderPath = null;
       visState.activeRiskFilter = null;
       visState.activeYearKey = null;
       visState.wallChannel = 'A';
+      visState.wallLimit = WALL_PAGE_SIZE;
       renderAllVisuals();
     });
   });
@@ -147,31 +275,53 @@ function renderTreemap() {
    2. 分享狀態（厚環形甜甜圈圖 Donut Chart）
    ========================================================================== */
 
-let hoveredRiskKey = null;
-
 function renderShareDonut() {
   const wrap = document.getElementById('share-donut-wrap');
-  if (!wrap) return;
+  if (!wrap || !currentAnalysis) return;
 
-  const { publicLink, externalUser, internalOrg } = MOCK_OVERVIEW.shareRisk;
+  const { publicLink, externalUser, internalOrg, channelBSharedWithMe } = currentAnalysis.shareRisk;
+
+  // Update right-side numbers & Channel B bar
+  const numPub = document.getElementById('risk-num-public');
+  const numExt = document.getElementById('risk-num-external');
+  const numInt = document.getElementById('risk-num-internal');
+  const chBCount = document.getElementById('channel-b-count');
+  if (numPub) numPub.textContent = publicLink.count.toLocaleString();
+  if (numExt) numExt.textContent = externalUser.count.toLocaleString();
+  if (numInt) numInt.textContent = internalOrg.count.toLocaleString();
+  if (chBCount) chBCount.textContent = `${channelBSharedWithMe.count.toLocaleString()} 個`;
+
   const segments = [
     { key: 'public', label: '公開連結', count: publicLink.count, colorVar: 'var(--risk-public-core)', textVar: 'var(--risk-public-text)' },
     { key: 'external', label: '外部對象', count: externalUser.count, colorVar: 'var(--warn-solid)', textVar: 'var(--risk-external-text)' },
     { key: 'internal', label: '公司內部', count: internalOrg.count, colorVar: 'var(--accent)', textVar: 'var(--risk-internal-text)' },
   ];
 
-  const total = segments.reduce((sum, s) => sum + s.count, 0) || 1;
+  const total = segments.reduce((sum, s) => sum + s.count, 0);
   const r = 64;
   const circumference = 2 * Math.PI * r;
-  const gapPx = 4.5;
-  const usable = circumference - gapPx * segments.length;
+
+  if (total === 0) {
+    wrap.innerHTML = `
+      <svg class="donut-svg" viewBox="0 0 180 180" role="img" aria-label="目前沒有對外分享的檔案">
+        <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="21" />
+        <text class="donut-center-num tabular" x="90" y="90" fill="var(--text-primary)">0</text>
+        <text class="donut-center-label" x="90" y="109">${currentAnalysis.hasSyncedData ? '無外部分享' : '尚未同步'}</text>
+      </svg>
+    `;
+    return;
+  }
+
+  const nonZeroSegments = segments.filter((s) => s.count > 0);
+  const gapPx = nonZeroSegments.length > 1 ? 4.5 : 0;
+  const usable = circumference - gapPx * nonZeroSegments.length;
 
   let offset = 0;
   const activeKey = hoveredRiskKey || visState.activeRiskFilter;
 
-  const arcsHtml = segments
+  const arcsHtml = nonZeroSegments
     .map((seg) => {
-      const length = Math.max(4, (seg.count / total) * usable);
+      const length = Math.max(6, (seg.count / total) * usable);
       const dashArray = `${length.toFixed(2)} ${(circumference - length).toFixed(2)}`;
       const dashOffset = (-offset).toFixed(2);
       offset += length + gapPx;
@@ -197,15 +347,15 @@ function renderShareDonut() {
     })
     .join('');
 
-  // Center readout: focused segment if selected/hovered, else default highlight (public link alert)
-  const centerSeg = segments.find((s) => s.key === activeKey) || segments[0];
+  const defaultSeg = segments.find((s) => s.count > 0) || segments[0];
+  const centerSeg = segments.find((s) => s.key === activeKey) || defaultSeg;
   const centerPct = Math.round((centerSeg.count / total) * 100);
 
   wrap.innerHTML = `
     <svg class="donut-svg" viewBox="0 0 180 180" role="img" aria-label="分享狀態比例：公開連結 ${publicLink.count}、外部對象 ${externalUser.count}、公司內部 ${internalOrg.count}">
       <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="21" opacity="0.35" />
       ${arcsHtml}
-      <text class="donut-center-num tabular" x="90" y="88" fill="${centerSeg.textVar}">${centerSeg.count}</text>
+      <text class="donut-center-num tabular" x="90" y="88" fill="${centerSeg.textVar}">${centerSeg.count.toLocaleString()}</text>
       <text class="donut-center-label" x="90" y="107">${escapeHtml(centerSeg.label)}</text>
       <text class="donut-center-pct tabular" x="90" y="123">占 ${centerPct}%</text>
     </svg>
@@ -216,6 +366,7 @@ function renderShareDonut() {
       const key = circle.dataset.donutKey;
       visState.activeRiskFilter = visState.activeRiskFilter === key ? null : key;
       visState.wallChannel = 'A';
+      visState.wallLimit = WALL_PAGE_SIZE;
       renderAllVisuals();
     });
     circle.addEventListener('mouseenter', () => {
@@ -242,18 +393,50 @@ function updateShareRiskHighlights() {
 
 function renderDuplicateCards() {
   const container = document.getElementById('dup-cards-container');
-  if (!container) return;
+  const subtitle = document.getElementById('dup-subtitle');
+  const moreBtn = document.getElementById('btn-toggle-more-dups');
+  if (!container || !currentAnalysis) return;
 
-  const visibleGroups = MOCK_OVERVIEW.duplicateGroups.filter(
+  const { duplicateGroups, kpis, hasSyncedData } = currentAnalysis;
+
+  if (subtitle) {
+    subtitle.textContent = !hasSyncedData
+      ? '登入同步後會自動找出內容完全一樣的重複檔案'
+      : kpis.duplicateGroupCount > 0
+        ? `共 ${kpis.duplicateGroupCount.toLocaleString()} 組，清掉多餘的可空出 ${kpis.duplicateReclaimableLabel}`
+        : '太棒了，目前沒有內容完全重複的檔案';
+  }
+
+  const filteredGroups = duplicateGroups.filter(
     (g) => visState.showSuspectedDups || !g.isSuspected
   );
 
-  container.innerHTML = visibleGroups
+  if (moreBtn) {
+    moreBtn.hidden = filteredGroups.length <= 2;
+    moreBtn.textContent = visState.showAllDups
+      ? '收合清單'
+      : `看全部 ${filteredGroups.length} 組`;
+  }
+
+  if (!hasSyncedData || filteredGroups.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1; padding: 28px 16px;">
+        <h3>${hasSyncedData ? '沒有找到重複的檔案' : '尚未同步資料'}</h3>
+        <p>${hasSyncedData ? '若想檢查線上文件（文件／簡報）是否有同名重複，可點右上角「看疑似重複」。' : '同步完成後會自動逐組列出可釋放的重複空間。'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  const shownGroups = visState.showAllDups ? filteredGroups.slice(0, 20) : filteredGroups.slice(0, 2);
+
+  container.innerHTML = shownGroups
     .map((group) => {
-      const keepId = visState.keepSelectionByGroup[group.id];
+      const keepId = visState.keepSelectionByGroup[group.id] || group.items[0]?.id;
       const isMarked = visState.markedDupGroups.has(group.id);
 
       const itemsHtml = group.items
+        .slice(0, 3)
         .map((item) => {
           const isKeep = item.id === keepId;
           return `
@@ -306,24 +489,27 @@ function renderDuplicateCards() {
 }
 
 /* ==========================================================================
-   4. 久未開啟的檔案（年份時間軸）
+   4. 久未開啟的檔案（真實年份時間軸）
    ========================================================================== */
 
 function renderTimeline() {
   const chart = document.getElementById('timeline-chart');
-  if (!chart) return;
+  if (!chart || !currentAnalysis) return;
 
-  const maxGB = Math.max(...MOCK_OVERVIEW.timeline.map((t) => t.sizeGB), 1);
+  const buckets = currentAnalysis.timeline;
+  const maxBytes = Math.max(...buckets.map((t) => t.sizeBytes), 1);
 
-  chart.innerHTML = MOCK_OVERVIEW.timeline
+  chart.innerHTML = buckets
     .map((item) => {
-      const barHeight = Math.max(22, Math.round((item.sizeGB / maxGB) * 108));
+      const barHeight = item.sizeBytes > 0
+        ? Math.max(18, Math.round((item.sizeBytes / maxBytes) * 108))
+        : 8;
       const isActive = visState.activeYearKey === item.key;
       return `
         <button class="timeline-col-btn ${isActive ? 'active' : ''}" type="button" data-year-filter="${item.key}" aria-pressed="${isActive}">
-          <span class="timeline-size tabular">${item.sizeGB}G</span>
-          <span class="timeline-bar ${item.tier}" style="height: ${barHeight}px;"></span>
-          <span class="timeline-year tabular">${item.year}</span>
+          <span class="timeline-size tabular">${escapeHtml(item.sizeCompact)}</span>
+          <span class="timeline-bar ${item.tier}" style="height: ${barHeight}px; opacity: ${item.files > 0 ? 1 : 0.25};"></span>
+          <span class="timeline-year tabular">${escapeHtml(item.year)}</span>
           <span class="timeline-count tabular">${item.files.toLocaleString()}</span>
         </button>
       `;
@@ -335,20 +521,28 @@ function renderTimeline() {
       const yr = btn.dataset.yearFilter;
       visState.activeYearKey = visState.activeYearKey === yr ? null : yr;
       visState.wallChannel = 'A';
+      visState.wallLimit = WALL_PAGE_SIZE;
       renderAllVisuals();
     });
   });
 }
 
 /* ==========================================================================
-   5. 檔案清單（區塊式／條列式）
+   5. 檔案清單（區塊式／條列式 + 搜尋 + 分頁）
    ========================================================================== */
 
 function getFilteredWallFiles() {
-  return MOCK_OVERVIEW.files.filter((file) => {
+  if (!currentAnalysis) return [];
+  const q = visState.wallSearch.trim().toLowerCase();
+
+  return currentAnalysis.files.filter((file) => {
     if (file.channel !== visState.wallChannel) return false;
+    if (q && !file.name.toLowerCase().includes(q) && !file.path.toLowerCase().includes(q)) {
+      return false;
+    }
     if (visState.wallChannel === 'A') {
       if (visState.drilledCategoryId && file.categoryId !== visState.drilledCategoryId) return false;
+      if (visState.drilledFolderPath && file.path !== visState.drilledFolderPath) return false;
       if (visState.activeRiskFilter && file.shareRisk !== visState.activeRiskFilter) return false;
       if (visState.activeYearKey && file.yearKey !== visState.activeYearKey) return false;
     }
@@ -359,19 +553,23 @@ function getFilteredWallFiles() {
 function renderActiveFilterChip() {
   const chip = document.getElementById('wall-active-filter');
   const text = document.getElementById('wall-active-filter-text');
-  if (!chip || !text) return;
+  if (!chip || !text || !currentAnalysis) return;
 
   const parts = [];
   if (visState.drilledCategoryId) {
-    const cat = MOCK_OVERVIEW.treemap.find((c) => c.id === visState.drilledCategoryId);
+    const cat = currentAnalysis.treemap.find((c) => c.id === visState.drilledCategoryId);
     if (cat) parts.push(`分類：${cat.name}`);
+  }
+  if (visState.drilledFolderPath) {
+    parts.push(`資料夾：${visState.drilledFolderPath}`);
   }
   if (visState.activeRiskFilter) {
     const riskMap = { public: '公開連結', external: '指定外部對象', internal: '公司內部共用' };
     parts.push(`分享：${riskMap[visState.activeRiskFilter]}`);
   }
   if (visState.activeYearKey) {
-    parts.push(`年份：${visState.activeYearKey === '2020' ? '≤2020' : visState.activeYearKey}`);
+    const oldest = currentAnalysis.timeline[0]?.key;
+    parts.push(`年份：${visState.activeYearKey === oldest ? `≤${oldest}` : visState.activeYearKey}`);
   }
 
   if (parts.length === 0 || visState.wallChannel === 'B') {
@@ -386,7 +584,7 @@ function renderWall() {
   const container = document.getElementById('wall-content');
   const selectionBar = document.getElementById('wall-selection-bar');
   const summaryEl = document.getElementById('wall-selection-summary');
-  if (!container) return;
+  if (!container || !currentAnalysis) return;
 
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
     const active = btn.dataset.wallChannel === visState.wallChannel;
@@ -399,20 +597,28 @@ function renderWall() {
 
   renderActiveFilterChip();
 
-  const files = getFilteredWallFiles();
+  const allFiltered = getFilteredWallFiles();
+  const visibleFiles = allFiltered.slice(0, visState.wallLimit);
   const isChannelB = visState.wallChannel === 'B';
 
-  if (files.length === 0) {
+  if (!currentAnalysis.hasSyncedData) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>尚未同步任何檔案</h3>
+        <p>點右上角「一鍵登入」即可開始同步你的 Google Drive，同步後離線也能瀏覽。</p>
+      </div>
+    `;
+  } else if (visibleFiles.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
         <h3>這個條件下沒有符合的檔案</h3>
-        <p>點上方「×」清除篩選，就能看到全部檔案。</p>
+        <p>點上方「×」清除篩選或清空搜尋字詞，就能看到全部檔案。</p>
       </div>
     `;
   } else if (visState.wallMode === 'cards') {
     container.innerHTML = `
       <div class="wall-grid">
-        ${files
+        ${visibleFiles
           .map((file) => {
             const isSelected = !isChannelB && visState.selectedIds.has(file.id);
             const tagsHtml = file.tags
@@ -458,7 +664,7 @@ function renderWall() {
             </tr>
           </thead>
           <tbody>
-            ${files
+            ${visibleFiles
               .map((file) => {
                 const isSelected = !isChannelB && visState.selectedIds.has(file.id);
                 const tagsHtml = file.tags
@@ -487,6 +693,18 @@ function renderWall() {
     `;
   }
 
+  if (allFiltered.length > visibleFiles.length) {
+    const remaining = allFiltered.length - visibleFiles.length;
+    const moreWrap = document.createElement('div');
+    moreWrap.style.cssText = 'display:flex; justify-content:center; margin-top:14px;';
+    moreWrap.innerHTML = `<button class="btn btn-sm" type="button" id="btn-wall-load-more">顯示更多（還有 ${remaining.toLocaleString()} 個檔案）</button>`;
+    container.appendChild(moreWrap);
+    document.getElementById('btn-wall-load-more')?.addEventListener('click', () => {
+      visState.wallLimit += WALL_PAGE_SIZE;
+      renderWall();
+    });
+  }
+
   container.querySelectorAll('[data-wall-select]').forEach((cb) => {
     cb.addEventListener('change', () => {
       const id = cb.dataset.wallSelect;
@@ -497,25 +715,31 @@ function renderWall() {
   });
 
   if (selectionBar) {
-    selectionBar.hidden = isChannelB;
-    if (!isChannelB && summaryEl) {
-      const selectedFiles = MOCK_OVERVIEW.files.filter(
+    selectionBar.hidden = isChannelB || !currentAnalysis.hasSyncedData;
+    if (!selectionBar.hidden && summaryEl) {
+      const selectedFiles = currentAnalysis.files.filter(
         (f) => f.channel === 'A' && visState.selectedIds.has(f.id)
       );
       const totalBytes = selectedFiles.reduce((acc, f) => acc + (f.sizeBytes || 0), 0);
-      summaryEl.textContent = `已選 ${selectedFiles.length} 個檔案（共 ${formatBytesCompact(totalBytes)}）`;
+      summaryEl.textContent = `已選 ${selectedFiles.length} 個檔案（共 ${formatBytes(totalBytes)}）`;
     }
   }
 }
 
 /* ==========================================================================
-   6. 匯出摘要視窗（預設隱藏真實檔名）
+   6. 匯出摘要視窗（真實資料，預設隱藏真實檔名）
    ========================================================================== */
 
 function buildExportContent() {
+  const a = currentAnalysis;
+  if (!a || !a.hasSyncedData) {
+    return '尚未同步任何 Google Drive 資料，請先一鍵登入並同步後再匯出摘要。';
+  }
+
   const mask = visState.exportMaskEnabled;
-  const publicFiles = MOCK_OVERVIEW.files
+  const publicFiles = a.files
     .filter((f) => f.channel === 'A' && f.shareRisk === 'public')
+    .slice(0, 30)
     .map((f, idx) => ({
       name: mask ? maskFilename(f.name, idx) : f.name,
       size: f.sizeLabel,
@@ -524,33 +748,34 @@ function buildExportContent() {
 
   const payload = {
     generatedAt: new Date().toISOString(),
-    note: '舉例資料版式預覽',
     filenameMasked: mask,
     storageSummary: {
-      myDriveUsedGB: MOCK_OVERVIEW.storage.usedGB,
-      quotaLimitGB: MOCK_OVERVIEW.storage.limitGB,
-      myFilesCount: MOCK_OVERVIEW.storage.channelACount,
-      sharedWithMeCount: MOCK_OVERVIEW.storage.channelBCount,
+      myDriveUsed: a.storage.usedLabel,
+      quotaLimit: a.storage.limitLabel,
+      myFilesCount: a.storage.channelACount,
+      sharedWithMeCount: a.storage.channelBCount,
+      excludedComputersSyncCount: a.storage.excludedCount,
     },
-    categories: MOCK_OVERVIEW.treemap.map((c) => ({
+    categories: a.treemap.map((c) => ({
       category: c.name,
-      sizeGB: c.sizeGB,
+      size: c.sizeLabel,
       percent: c.percent,
+      fileCount: c.fileCount,
     })),
     shareSummary: {
-      publicLink: MOCK_OVERVIEW.shareRisk.publicLink.count,
-      publicEditable: MOCK_OVERVIEW.shareRisk.publicLink.editableCount,
-      externalUsers: MOCK_OVERVIEW.shareRisk.externalUser.count,
-      internalOrg: MOCK_OVERVIEW.shareRisk.internalOrg.count,
+      publicLink: a.shareRisk.publicLink.count,
+      publicEditable: a.shareRisk.publicLink.editableCount,
+      externalUsers: a.shareRisk.externalUser.count,
+      internalOrg: a.shareRisk.internalOrg.count,
       samplePublicFiles: publicFiles,
     },
     duplicateGroups: {
-      totalGroups: MOCK_OVERVIEW.kpis.duplicateGroupCount,
-      reclaimableGB: MOCK_OVERVIEW.kpis.duplicateReclaimableGB,
+      exactGroups: a.kpis.duplicateGroupCount,
+      reclaimable: a.kpis.duplicateReclaimableLabel,
     },
     dormant3YearsPlus: {
-      count: MOCK_OVERVIEW.kpis.dormantCount,
-      sizeGB: MOCK_OVERVIEW.kpis.dormantGB,
+      count: a.kpis.dormantCount,
+      size: a.kpis.dormantLabel,
     },
   };
 
@@ -560,12 +785,12 @@ function buildExportContent() {
 
   return [
     `# Google Drive 空間健檢摘要（${mask ? '已隱藏真實檔名' : '顯示原始檔名'}）`,
-    `- 範圍：我的雲端硬碟（電腦同步的檔案已自動排除）`,
-    `- 已用空間：${payload.storageSummary.myDriveUsedGB} GB / ${payload.storageSummary.quotaLimitGB} GB`,
-    `- 檔案數量：我擁有的 ${payload.storageSummary.myFilesCount.toLocaleString()} 個｜別人分享給我的 ${payload.storageSummary.sharedWithMeCount} 個`,
+    `- 範圍：我的雲端硬碟（電腦同步的檔案已自動排除 ${a.storage.excludedCount.toLocaleString()} 個）`,
+    `- 已用空間：${payload.storageSummary.myDriveUsed} / ${payload.storageSummary.quotaLimit}`,
+    `- 檔案數量：我擁有的 ${payload.storageSummary.myFilesCount.toLocaleString()} 個｜別人分享給我的 ${payload.storageSummary.sharedWithMeCount.toLocaleString()} 個`,
     '',
     '## 1. 各類型占用的空間',
-    ...payload.categories.map((c) => `- ${c.category}：${c.sizeGB} GB（${c.percent}%）`),
+    ...payload.categories.map((c) => `- ${c.category}：${c.size}（${c.percent}%，${c.fileCount.toLocaleString()} 個檔案）`),
     '',
     '## 2. 分享狀態',
     `- 公開連結：${payload.shareSummary.publicLink} 個（其中 ${payload.shareSummary.publicEditable} 個可編輯）`,
@@ -574,8 +799,8 @@ function buildExportContent() {
     ...publicFiles.map((f) => `  - \`${f.name}\`（${f.size} · ${f.status}）`),
     '',
     '## 3. 重複與久未開啟的檔案',
-    `- 重複的檔案：${payload.duplicateGroups.totalGroups} 組（可空出 ${payload.duplicateGroups.reclaimableGB} GB）`,
-    `- 超過 3 年未動：${payload.dormant3YearsPlus.count} 個（共占 ${payload.dormant3YearsPlus.sizeGB} GB）`,
+    `- 重複的檔案：${payload.duplicateGroups.exactGroups} 組（可空出 ${payload.duplicateGroups.reclaimable}）`,
+    `- 超過 3 年未動：${payload.dormant3YearsPlus.count} 個（共占 ${payload.dormant3YearsPlus.size}）`,
   ].join('\n');
 }
 
@@ -600,10 +825,11 @@ function closeExportModal() {
 }
 
 /* ==========================================================================
-   Init & Event Wiring
+   Public API: Update from Real Sync Data + One-time Init
    ========================================================================== */
 
 function renderAllVisuals() {
+  renderOverviewKpis();
   renderTreemap();
   updateShareRiskHighlights();
   renderDuplicateCards();
@@ -611,11 +837,39 @@ function renderAllVisuals() {
   renderWall();
 }
 
-export function initVisualDashboard({ onNotify } = {}) {
+export function updateVisualDashboard(analysis) {
+  currentAnalysis = analysis;
+
+  // Prune stale selections if files were removed or cache cleared
+  const validIds = new Set(analysis.files.map((f) => f.id));
+  for (const id of visState.selectedIds) {
+    if (!validIds.has(id)) visState.selectedIds.delete(id);
+  }
+
+  // Reset drill-down if cache was cleared
+  if (!analysis.hasSyncedData) {
+    visState.drilledCategoryId = null;
+    visState.drilledFolderPath = null;
+    visState.activeRiskFilter = null;
+    visState.activeYearKey = null;
+    visState.selectedIds.clear();
+    visState.markedDupGroups.clear();
+  }
+
+  renderAllVisuals();
+}
+
+export function initVisualDashboard({ onNotify, onTriggerSignIn } = {}) {
   if (typeof onNotify === 'function') notifyFn = onNotify;
+  if (typeof onTriggerSignIn === 'function') triggerSignInFn = onTriggerSignIn;
+
+  document.getElementById('btn-onboarding-signin')?.addEventListener('click', () => {
+    triggerSignInFn();
+  });
 
   document.getElementById('btn-treemap-back')?.addEventListener('click', () => {
     visState.drilledCategoryId = null;
+    visState.drilledFolderPath = null;
     renderAllVisuals();
   });
 
@@ -624,12 +878,14 @@ export function initVisualDashboard({ onNotify } = {}) {
       const key = el.dataset.riskFilter;
       visState.activeRiskFilter = visState.activeRiskFilter === key ? null : key;
       visState.wallChannel = 'A';
+      visState.wallLimit = WALL_PAGE_SIZE;
       renderAllVisuals();
     });
   });
 
   document.getElementById('btn-jump-channel-b')?.addEventListener('click', () => {
     visState.wallChannel = 'B';
+    visState.wallLimit = WALL_PAGE_SIZE;
     renderAllVisuals();
     document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -637,6 +893,7 @@ export function initVisualDashboard({ onNotify } = {}) {
   document.getElementById('btn-mobile-filter-public')?.addEventListener('click', () => {
     visState.activeRiskFilter = 'public';
     visState.wallChannel = 'A';
+    visState.wallLimit = WALL_PAGE_SIZE;
     renderAllVisuals();
     document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -647,9 +904,15 @@ export function initVisualDashboard({ onNotify } = {}) {
     renderDuplicateCards();
   });
 
+  document.getElementById('btn-toggle-more-dups')?.addEventListener('click', () => {
+    visState.showAllDups = !visState.showAllDups;
+    renderDuplicateCards();
+  });
+
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
     btn.addEventListener('click', () => {
       visState.wallChannel = btn.dataset.wallChannel;
+      visState.wallLimit = WALL_PAGE_SIZE;
       renderWall();
     });
   });
@@ -661,10 +924,18 @@ export function initVisualDashboard({ onNotify } = {}) {
     });
   });
 
+  document.getElementById('wall-search-input')?.addEventListener('input', (e) => {
+    visState.wallSearch = e.target.value;
+    visState.wallLimit = WALL_PAGE_SIZE;
+    renderWall();
+  });
+
   document.getElementById('btn-clear-wall-filter')?.addEventListener('click', () => {
     visState.drilledCategoryId = null;
+    visState.drilledFolderPath = null;
     visState.activeRiskFilter = null;
     visState.activeYearKey = null;
+    visState.wallLimit = WALL_PAGE_SIZE;
     renderAllVisuals();
   });
 
@@ -716,6 +987,4 @@ export function initVisualDashboard({ onNotify } = {}) {
     URL.revokeObjectURL(url);
     notifyFn(`已下載 drive-summary.${ext}。`, 'safe');
   });
-
-  renderAllVisuals();
 }

@@ -1,9 +1,10 @@
 /**
- * Service Worker — Google Drive 視覺化管理 PWA (Milestone 1)
- * Cache-first for static app shell; network-only for Google APIs so auth/data never touch SW cache.
+ * Service Worker — Google Drive 視覺化管理 PWA
+ * Network-first for same-origin app shell (always gets fresh updates online, falls back to cache offline).
+ * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m2-v5';
+const CACHE_NAME = 'drive-visual-pwa-m2-v7';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -16,7 +17,7 @@ const APP_SHELL_ASSETS = [
   './js/auth.js',
   './js/whitelist.js',
   './js/sync.js',
-  './js/mock-data.js',
+  './js/analyzer.js',
   './js/visual-dashboard.js',
   './js/app.js',
   './icons/icon.svg',
@@ -62,19 +63,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first so online users immediately see new deployments; fallback to cache offline
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });

@@ -14,8 +14,8 @@ import { applyTheme, cycleThemeMode, initTheme } from './theme.js';
 import { clearAllCache, getAllFiles, getAllMeta } from './db.js';
 import { getTokenState, requestAccessToken, revokeToken } from './auth.js';
 import { runSync } from './sync.js';
-import { initVisualDashboard } from './visual-dashboard.js';
-import { MOCK_OVERVIEW } from './mock-data.js';
+import { analyzeDriveData } from './analyzer.js';
+import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js';
 
 const state = {
   activeView: 'overview',
@@ -177,10 +177,8 @@ function renderAll() {
     statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
     statusText.textContent = `已暫存 ${files.length.toLocaleString()} 個檔案 · ${formatTimeOnly(meta.lastSyncAt)} 更新`;
   } else {
-    statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
-    statusText.textContent = isOnline
-      ? `已暫存 ${MOCK_OVERVIEW.totalCachedFiles.toLocaleString()} 個檔案 · ${MOCK_OVERVIEW.syncRelativeText}`
-      : '目前離線 · 尚無暫存資料';
+    statusDot.className = `status-dot ${isOnline ? '' : 'offline'}`;
+    statusText.textContent = isOnline ? '尚未同步' : '目前離線 · 尚無暫存資料';
   }
 
   if (!isOnline || (meta.lastSyncAt && !tokenState.isValid)) {
@@ -203,7 +201,7 @@ function renderAll() {
     authDot.className = `status-dot ${tokenState.isValid ? 'online' : 'offline'}`;
     emailText.textContent = user.emailAddress;
   } else {
-    authDot.className = 'status-dot online';
+    authDot.className = 'status-dot';
     emailText.textContent = '一鍵登入';
   }
 
@@ -213,9 +211,12 @@ function renderAll() {
 
   const sidebarExcluded = document.getElementById('sidebar-excluded-count');
   if (sidebarExcluded) {
-    const shownExcluded = meta.lastSyncAt ? stats.excludedCount : MOCK_OVERVIEW.storage.excludedCount;
-    sidebarExcluded.textContent = `${shownExcluded.toLocaleString()} 個`;
+    sidebarExcluded.textContent = `${stats.excludedCount.toLocaleString()} 個`;
   }
+
+  // Update M2 Visual Dashboard from REAL IndexedDB data
+  const analysis = analyzeDriveData(files, meta);
+  updateVisualDashboard(analysis);
 
   // M1 Verification View KPIs (real IndexedDB data)
   const usedBytes = Number(stats.channelABytes || 0);
@@ -308,7 +309,7 @@ function renderAll() {
     document.getElementById('diag-token-audit').textContent = '0 次登入 · 0 次續期';
   }
 
-  document.getElementById('settings-cache-count').textContent = `${files.length.toLocaleString()} 檔（僅通道 A＋B）`;
+  document.getElementById('settings-cache-count').textContent = `${files.length.toLocaleString()} 個`;
 }
 
 function renderFileList() {
@@ -570,7 +571,7 @@ async function init() {
   initTheme(updateThemeControls);
   hydrateSettingsForm();
   bindEvents();
-  initVisualDashboard({ onNotify: showToast });
+  initVisualDashboard({ onNotify: showToast, onTriggerSignIn: handleAccountAction });
   registerServiceWorker();
   await loadFromIndexedDb();
 }

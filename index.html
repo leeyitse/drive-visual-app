@@ -26,10 +26,9 @@
           <img class="brand-icon" src="./icons/icon.svg" alt="" width="28" height="28" />
           <h1 class="brand-title">Google Drive 視覺化管理</h1>
         </a>
-        <span class="mock-mode-pill">版式預覽（舉例資料）</span>
         <div class="cache-status-pill" id="cache-status-pill" aria-live="polite">
-          <span class="status-dot online" id="status-dot"></span>
-          <span id="cache-status-text">已暫存 14,280 個檔案 · 2 分鐘前更新</span>
+          <span class="status-dot" id="status-dot"></span>
+          <span id="cache-status-text">尚未同步</span>
         </div>
       </div>
 
@@ -60,7 +59,7 @@
 
         <!-- Account / One-Click Sign-In -->
         <button class="account-pill" id="btn-account-action" type="button">
-          <span class="status-dot online" id="auth-dot"></span>
+          <span class="status-dot" id="auth-dot"></span>
           <span class="account-email-text" id="account-email-text">一鍵登入</span>
         </button>
       </div>
@@ -94,7 +93,7 @@
                   </svg>
                   <span>容量地圖</span>
                 </span>
-                <span class="nav-pill tabular">68.4 GB</span>
+                <span class="nav-pill tabular" id="nav-pill-storage">0 B</span>
               </button>
             </li>
             <li>
@@ -106,7 +105,7 @@
                   </svg>
                   <span>重複檔案</span>
                 </span>
-                <span class="nav-pill warn tabular">38 組</span>
+                <span class="nav-pill warn tabular" id="nav-pill-dups">0 組</span>
               </button>
             </li>
             <li>
@@ -118,7 +117,7 @@
                   </svg>
                   <span>久未開啟</span>
                 </span>
-                <span class="nav-pill tabular">412 個</span>
+                <span class="nav-pill tabular" id="nav-pill-dormant">0 個</span>
               </button>
             </li>
             <li>
@@ -129,7 +128,7 @@
                   </svg>
                   <span>分享狀態</span>
                 </span>
-                <span class="nav-pill danger tabular">12 警示</span>
+                <span class="nav-pill danger tabular" id="nav-pill-public">0 警示</span>
               </button>
             </li>
             <li>
@@ -184,7 +183,7 @@
           </div>
           <div class="whitelist-guard-meta">
             <div>不會被讀取，也不會被動到</div>
-            <div>目前已排除 <strong class="tabular" id="sidebar-excluded-count">1,240 個</strong></div>
+            <div>目前已排除 <strong class="tabular" id="sidebar-excluded-count">0 個</strong></div>
           </div>
         </div>
       </aside>
@@ -211,24 +210,33 @@
         </div>
 
         <!-- ================================================================
-             VIEW 0: 總覽（主畫面）
+             VIEW 0: 總覽（主畫面 — 真實資料）
              ================================================================ -->
         <section class="view-panel active" id="view-overview" aria-labelledby="overview-heading">
           <h2 class="sr-only" id="overview-heading">空間總覽</h2>
 
-          <!-- Row 1: 4 Equal-Height KPI Cards (Strictly single-line labels & footnotes) -->
+          <!-- Onboarding Banner (Shown before first sync) -->
+          <div class="banner banner-info" id="overview-empty-banner">
+            <div>
+              <div class="banner-title">還沒同步你的 Google Drive</div>
+              <p class="banner-desc">點右側按鈕登入後即可掃描我的雲端硬碟；電腦同步的檔案會自動排除，目前全程只能看、不能改。</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-onboarding-signin" type="button">一鍵登入並同步</button>
+          </div>
+
+          <!-- Row 1: 4 Equal-Height KPI Cards -->
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="ring-wrap" aria-hidden="true">
                 <svg class="ring-svg" viewBox="0 0 64 64">
                   <circle class="ring-track" cx="32" cy="32" r="25" />
-                  <circle class="ring-progress" id="ov-storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="50.26" />
+                  <circle class="ring-progress" id="ov-storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08" />
                 </svg>
-                <div class="ring-label tabular" id="ov-storage-pct">68%</div>
+                <div class="ring-label tabular" id="ov-storage-pct">0%</div>
               </div>
               <div class="kpi-body">
                 <div class="kpi-label">已用空間（我的雲端硬碟）</div>
-                <div class="kpi-value tabular" id="ov-storage-used">68.4 <span class="unit">/ 100 GB</span></div>
+                <div class="kpi-value tabular" id="ov-storage-used">0 B <span class="unit">/ —</span></div>
                 <div class="kpi-footnote">不含電腦同步的檔案</div>
               </div>
             </div>
@@ -243,8 +251,8 @@
               </div>
               <div class="kpi-body">
                 <div class="kpi-label">公開連結警示</div>
-                <div class="kpi-value danger tabular">12 <span class="unit">個</span></div>
-                <div class="kpi-footnote">其中 3 個開放「可編輯」</div>
+                <div class="kpi-value danger tabular" id="ov-kpi-public">0 <span class="unit">個</span></div>
+                <div class="kpi-footnote" id="ov-kpi-public-sub">登入同步後自動檢查</div>
               </div>
             </div>
 
@@ -257,8 +265,8 @@
               </div>
               <div class="kpi-body">
                 <div class="kpi-label">重複的檔案</div>
-                <div class="kpi-value warn tabular">38 <span class="unit">組</span></div>
-                <div class="kpi-footnote">清掉多餘的可空出 4.2 GB</div>
+                <div class="kpi-value warn tabular" id="ov-kpi-dups">0 <span class="unit">組</span></div>
+                <div class="kpi-footnote" id="ov-kpi-dups-sub">目前沒有完全重複的檔案</div>
               </div>
             </div>
 
@@ -271,18 +279,18 @@
               </div>
               <div class="kpi-body">
                 <div class="kpi-label">超過 3 年未動</div>
-                <div class="kpi-value tabular">412 <span class="unit">個</span></div>
-                <div class="kpi-footnote">共占 11.8 GB，點年份可篩選</div>
+                <div class="kpi-value tabular" id="ov-kpi-dormant">0 <span class="unit">個</span></div>
+                <div class="kpi-footnote" id="ov-kpi-dormant-sub">沒有超過 3 年未異動的檔案</div>
               </div>
             </div>
           </div>
 
           <!-- Mobile High-Risk Priority Callout -->
-          <div class="mobile-risk-callout">
+          <div class="mobile-risk-callout" id="mobile-risk-callout" hidden>
             <h3>優先檢查：公開分享的檔案</h3>
-            <p>有 12 個檔案只要有連結就能看或編輯，建議先檢查或匯出摘要。</p>
+            <p id="mobile-risk-desc">有 0 個檔案只要有連結就能看或編輯，建議先檢查或匯出摘要。</p>
             <div class="mobile-risk-actions">
-              <button class="btn btn-sm" id="btn-mobile-filter-public" type="button" style="background: var(--danger-solid); border-color: transparent; color: #fff;">看這 12 個檔案</button>
+              <button class="btn btn-sm" id="btn-mobile-filter-public" type="button" style="background: var(--danger-solid); border-color: transparent; color: #fff;">看這些檔案</button>
               <button class="btn btn-sm" id="btn-mobile-export" type="button">匯出摘要</button>
             </div>
           </div>
@@ -328,28 +336,28 @@
                       <div class="risk-row-title"><span class="risk-dot public"></span>公開連結</div>
                       <div class="risk-row-sub">有連結就能看或編輯</div>
                     </div>
-                    <span class="risk-row-num tabular">12</span>
+                    <span class="risk-row-num tabular" id="risk-num-public">0</span>
                   </button>
                   <button class="risk-row-btn external" type="button" data-risk-filter="external">
                     <div class="risk-row-copy">
                       <div class="risk-row-title"><span class="risk-dot external"></span>指定外部對象</div>
                       <div class="risk-row-sub">分享給外部 Email</div>
                     </div>
-                    <span class="risk-row-num tabular">29</span>
+                    <span class="risk-row-num tabular" id="risk-num-external">0</span>
                   </button>
                   <button class="risk-row-btn internal" type="button" data-risk-filter="internal">
                     <div class="risk-row-copy">
                       <div class="risk-row-title"><span class="risk-dot internal"></span>公司內部共用</div>
                       <div class="risk-row-sub">同組織成員可看</div>
                     </div>
-                    <span class="risk-row-num tabular">64</span>
+                    <span class="risk-row-num tabular" id="risk-num-internal">0</span>
                   </button>
                 </div>
               </div>
 
               <!-- Plain-Language Shared-With-Me Bar -->
               <button class="channel-b-strip" id="btn-jump-channel-b" type="button">
-                <span class="channel-b-main">🔒 別人分享給我的檔案：<strong class="tabular">184 個</strong></span>
+                <span class="channel-b-main">🔒 別人分享給我的檔案：<strong class="tabular" id="channel-b-count">0 個</strong></span>
                 <span class="channel-b-sub">（只能看，不能改，也不占你的空間）</span>
               </button>
             </section>
@@ -361,9 +369,12 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">重複的檔案</h3>
-                  <p class="card-subtitle">共 38 組，清掉多餘的可空出 4.2 GB</p>
+                  <p class="card-subtitle" id="dup-subtitle">登入同步後會自動找出內容完全一樣的重複檔案</p>
                 </div>
-                <button class="btn btn-sm" id="btn-toggle-suspected" type="button">看疑似重複</button>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <button class="btn btn-sm" id="btn-toggle-more-dups" type="button" hidden>看全部</button>
+                  <button class="btn btn-sm" id="btn-toggle-suspected" type="button">看疑似重複</button>
+                </div>
               </div>
               <div class="dup-cards-grid" id="dup-cards-container"></div>
             </section>
@@ -398,6 +409,8 @@
               </div>
 
               <div class="wall-controls">
+                <input class="form-input" id="wall-search-input" type="search" placeholder="搜尋檔名或資料夾…" aria-label="搜尋檔名或資料夾" style="width: 190px; padding: 6px 11px;" />
+
                 <div class="segmented-tabs" role="tablist" aria-label="檔案來源切換">
                   <button class="seg-tab active" type="button" data-wall-channel="A" role="tab" aria-selected="true">我擁有的檔案</button>
                   <button class="seg-tab" type="button" data-wall-channel="B" role="tab" aria-selected="false">🔒 別人分享給我的（只能看）</button>
@@ -413,8 +426,8 @@
             <div id="wall-content"></div>
 
             <!-- Selection Bar -->
-            <div class="selection-bar" id="wall-selection-bar">
-              <span class="selection-summary tabular" id="wall-selection-summary">已選 3 個檔案（共 1.42 GB）</span>
+            <div class="selection-bar" id="wall-selection-bar" hidden>
+              <span class="selection-summary tabular" id="wall-selection-summary">已選 0 個檔案（共 0 B）</span>
               <div class="selection-actions">
                 <button class="btn btn-sm" type="button" data-m3-preview="移到資料夾">移到資料夾（之後開放）</button>
                 <button class="btn btn-sm" type="button" data-m3-preview="取消公開分享">取消公開分享（之後開放）</button>
