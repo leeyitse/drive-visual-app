@@ -9,10 +9,10 @@
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Type Scale (4 Distinct Levels) */
-  --text-page: 17.5px;
-  --text-section: 18px;
-  --text-body: 13.5px;
-  --text-helper: 12px;
+  --text-page: 18px;
+  --text-section: 20px;
+  --text-body: 14px;
+  --text-helper: 12.5px;
 
   /* Soft Off-White Light Palette (Zero Glaring Pure White) */
   --bg-app: #edf0f5;
@@ -562,13 +562,13 @@ button {
   font-weight: 600;
 }
 
-/* Main Content */
+/* Main Content — Full-Width War-Room Utilization on Desktop */
 .main-content {
   flex: 1;
   min-width: 0;
-  padding: 22px 28px 40px;
-  max-width: 1320px;
-  margin: 0 auto;
+  padding: 16px 24px 40px;
+  max-width: none;
+  margin: 0;
   width: 100%;
 }
 
@@ -583,14 +583,14 @@ button {
 /* Banners */
 .banner {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 14px;
+  padding: 14px 18px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -602,7 +602,7 @@ button {
 .banner-title {
   font-weight: 600;
   font-size: 14px;
-  margin: 0 0 4px;
+  margin: 0 0 3px;
   color: var(--text-primary);
 }
 
@@ -612,12 +612,75 @@ button {
   color: var(--text-secondary);
 }
 
-/* Cards — Unified 16px Radius, Generous Padding, Soft Ambient Shadow */
+/* Slim Single-Line Compact Status Strip (Never pushes main content down) */
+.banner.banner-compact {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 7px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.banner-compact-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn-solid);
+  flex-shrink: 0;
+}
+
+.banner-compact-copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.banner.banner-compact .banner-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warn-text);
+}
+
+.banner.banner-compact .banner-sep {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.banner.banner-compact .banner-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.banner.banner-compact-action {
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.banner.banner-compact-action .banner-title {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.banner.banner-compact-action .banner-desc {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* Cards — Unified 16px Radius, Generous War-Room Padding, Soft Ambient Shadow */
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 22px 24px;
+  padding: 24px 26px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -626,7 +689,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
 }
 
@@ -634,18 +697,18 @@ button {
   margin: 0;
   font-size: var(--text-section);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
 .card-subtitle {
-  margin: 3px 0 0;
-  font-size: var(--text-helper);
+  margin: 4px 0 0;
+  font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
 }
 
-/* KPI Row — Uniform Height & Icon Size Across All 4 Cards */
+/* KPI Row — War-Room Prominent Cards, Big Numbers & Thick Colored Top Bars */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -658,12 +721,12 @@ button {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 18px 18px;
-  min-height: 122px;
+  padding: 20px 18px;
+  min-height: 144px;
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
   text-align: left;
   width: 100%;
   min-width: 0;
@@ -674,10 +737,68 @@ button {
   cursor: pointer;
 }
 
-.kpi-accent-blue { border-top: 3.5px solid var(--accent); }
-.kpi-accent-red { border-top: 3.5px solid var(--danger-solid); }
-.kpi-accent-amber { border-top: 3.5px solid var(--warn-solid); }
-.kpi-accent-slate { border-top: 3.5px solid #5479a8; }
+.kpi-warroom {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 22px 20px;
+  min-height: 154px;
+}
+
+.kpi-warroom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.kpi-warroom .kpi-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0;
+}
+
+.kpi-warroom .kpi-value {
+  font-size: clamp(34px, 2.75vw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.kpi-warroom .kpi-value .unit {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kpi-warroom .kpi-footnote {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.kpi-warroom .kpi-icon-box,
+.kpi-warroom .ring-wrap,
+.kpi-warroom .ring-svg {
+  width: 44px;
+  height: 44px;
+}
+
+.kpi-warroom .kpi-icon-box svg {
+  width: 23px;
+  height: 23px;
+}
+
+.kpi-warroom .ring-label {
+  font-size: 11.5px;
+}
+
+.kpi-accent-blue { border-top: 6px solid var(--accent); }
+.kpi-accent-red { border-top: 6px solid var(--danger-solid); }
+.kpi-accent-amber { border-top: 6px solid var(--warn-solid); }
+.kpi-accent-slate { border-top: 6px solid #6b5cb8; }
 
 .kpi-card:hover {
   box-shadow: var(--shadow-md);
@@ -685,8 +806,8 @@ button {
 }
 
 .kpi-icon-box {
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -695,8 +816,8 @@ button {
 }
 
 .kpi-icon-box svg {
-  width: 23px;
-  height: 23px;
+  width: 26px;
+  height: 26px;
 }
 
 .kpi-icon-box.accent { background: var(--accent-soft); color: var(--accent); }
@@ -711,48 +832,48 @@ button {
 }
 
 .kpi-label {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   white-space: nowrap;
 }
 
 .kpi-value {
-  font-size: 30px;
+  font-size: clamp(28px, 2.35vw, 36px);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.15;
+  line-height: 1.12;
   color: var(--text-primary);
   white-space: nowrap;
 }
 
 .kpi-value .unit {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--text-muted);
-  margin-left: 3px;
+  margin-left: 4px;
 }
 
 .kpi-footnote {
-  margin-top: 6px;
-  font-size: 11.5px;
+  margin-top: 7px;
+  font-size: 13px;
   font-weight: 400;
+  line-height: 1.35;
   color: var(--text-muted);
-  white-space: nowrap;
 }
 
-/* Circular Storage Ring (Exact same 50px x 50px footprint as KPI icons) */
+/* Circular Storage Ring (Exact same 54px x 54px footprint as KPI icons) */
 .ring-wrap {
   position: relative;
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
 }
 
 .ring-svg {
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   transform: rotate(-90deg);
 }
 
@@ -776,7 +897,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--accent);
 }
@@ -1171,7 +1292,20 @@ button {
   }
 
   .main-content {
-    padding: 16px 16px calc(var(--mobile-nav-height) + 24px);
+    padding: 12px 14px calc(var(--mobile-nav-height) + 20px);
+  }
+
+  .banner.banner-compact {
+    padding: 6px 11px;
+    margin-bottom: 10px;
+  }
+
+  .banner.banner-compact-action {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
   }
 
   .card {
@@ -1181,24 +1315,52 @@ button {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
-  .kpi-card {
+  .kpi-card,
+  .kpi-card.kpi-warroom {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     justify-content: space-between;
-    padding: 16px;
-    min-height: 156px;
-    gap: 12px;
+    padding: 16px 15px 17px;
+    min-height: 158px;
+    gap: 8px;
+  }
+
+  .kpi-icon-box,
+  .ring-wrap,
+  .ring-svg,
+  .kpi-warroom .kpi-icon-box,
+  .kpi-warroom .ring-wrap,
+  .kpi-warroom .ring-svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .kpi-icon-box svg,
+  .kpi-warroom .kpi-icon-box svg {
+    width: 21px;
+    height: 21px;
   }
 
   .kpi-body {
     width: 100%;
   }
 
-  .kpi-value {
-    font-size: 28px;
+  .kpi-label,
+  .kpi-warroom .kpi-label {
+    font-size: 15px;
+  }
+
+  .kpi-value,
+  .kpi-warroom .kpi-value {
+    font-size: 32px;
+  }
+
+  .kpi-footnote,
+  .kpi-warroom .kpi-footnote {
+    font-size: 13px;
   }
 
   .mobile-nav {
@@ -1270,12 +1432,14 @@ button {
     font-size: 12px;
   }
 
-  .kpi-card {
-    padding: 14px;
-    min-height: 148px;
+  .kpi-card,
+  .kpi-card.kpi-warroom {
+    padding: 15px 14px 16px;
+    min-height: 152px;
   }
 
-  .kpi-value {
-    font-size: 24px;
+  .kpi-value,
+  .kpi-warroom .kpi-value {
+    font-size: 30px;
   }
 }

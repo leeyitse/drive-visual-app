@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/styles.css?v=20261228g" />
-  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228g" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261228h" />
+  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228h" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -202,19 +202,21 @@
           </div>
         </div>
 
-        <!-- Offline / Cache Timestamp Banner -->
-        <div class="banner banner-warn" id="offline-banner" hidden>
-          <div>
-            <div class="banner-title" id="offline-banner-title">離線瀏覽模式</div>
-            <p class="banner-desc" id="offline-banner-desc">目前可以直接看上次存下來的資料，要更新再點「立即同步」。</p>
+        <!-- Offline / Cache Timestamp Slim Strip -->
+        <div class="banner banner-warn banner-compact" id="offline-banner" hidden>
+          <span class="banner-compact-dot" aria-hidden="true"></span>
+          <div class="banner-compact-copy">
+            <span class="banner-title" id="offline-banner-title">離線瀏覽模式</span>
+            <span class="banner-sep" aria-hidden="true">·</span>
+            <span class="banner-desc" id="offline-banner-desc">目前可以直接看上次存下來的資料，要更新再點「立即同步」。</span>
           </div>
         </div>
 
         <!-- M3 Permission Upgrade Guidance Banner (Shown when synced previously under read-only scope) -->
-        <div class="banner banner-info" id="m3-reauth-banner" hidden>
-          <div>
-            <div class="banner-title">整理與上傳功能已開放，請重新授權一次</div>
-            <p class="banner-desc">之前登入只有檢視權限；點右側重新同意 Google 授權後，即可使用移到資料夾、移到垃圾桶、取消公開連結與上傳檔案（支援一鍵復原）。</p>
+        <div class="banner banner-info banner-compact-action" id="m3-reauth-banner" hidden>
+          <div class="banner-compact-copy">
+            <span class="banner-title">整理與上傳功能已開放，請重新授權一次</span>
+            <span class="banner-desc">點右側同意後即可移動、移到垃圾桶、取消公開分享與上傳（支援一鍵復原）。</span>
           </div>
           <button class="btn btn-primary btn-sm" id="btn-m3-reauth" type="button">重新授權整理功能</button>
         </div>
@@ -236,62 +238,62 @@
 
           <!-- Row 1: 4 Visual KPI Cards (Desktop 4-up, Mobile 2x2 One-Screen War-Room) -->
           <div class="kpi-grid mobile-sec-overview">
-            <button class="kpi-card kpi-card-btn kpi-accent-blue" type="button" data-mobile-jump="storage">
-              <div class="ring-wrap" aria-hidden="true">
-                <svg class="ring-svg" viewBox="0 0 64 64">
-                  <circle class="ring-track" cx="32" cy="32" r="25" />
-                  <circle class="ring-progress" id="ov-storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08" />
-                </svg>
-                <div class="ring-label tabular" id="ov-storage-pct">0%</div>
-              </div>
-              <div class="kpi-body">
+            <button class="kpi-card kpi-card-btn kpi-warroom kpi-accent-blue" type="button" data-mobile-jump="storage">
+              <div class="kpi-warroom-head">
                 <div class="kpi-label">已用空間</div>
-                <div class="kpi-value tabular" id="ov-storage-used">0 B</div>
-                <div class="kpi-footnote" id="ov-storage-sub">不含電腦同步的檔案</div>
+                <div class="ring-wrap" aria-hidden="true">
+                  <svg class="ring-svg" viewBox="0 0 64 64">
+                    <circle class="ring-track" cx="32" cy="32" r="25" />
+                    <circle class="ring-progress" id="ov-storage-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08" />
+                  </svg>
+                  <div class="ring-label tabular" id="ov-storage-pct">0%</div>
+                </div>
               </div>
+              <div class="kpi-value tabular" id="ov-storage-used">0 B</div>
+              <div class="kpi-footnote" id="ov-storage-sub">不含電腦同步的檔案</div>
             </button>
 
-            <button class="kpi-card kpi-card-btn kpi-accent-red" type="button" data-mobile-jump="share">
-              <div class="kpi-icon-box danger" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                  <path d="M12 9v4" />
-                  <path d="M12 17h.01" />
-                </svg>
-              </div>
-              <div class="kpi-body">
+            <button class="kpi-card kpi-card-btn kpi-warroom kpi-accent-red" type="button" data-mobile-jump="share">
+              <div class="kpi-warroom-head">
                 <div class="kpi-label">公開連結</div>
-                <div class="kpi-value danger tabular" id="ov-kpi-public">0 <span class="unit">個</span></div>
-                <div class="kpi-footnote" id="ov-kpi-public-sub">登入同步後自動檢查</div>
+                <div class="kpi-icon-box danger" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </div>
               </div>
+              <div class="kpi-value danger tabular" id="ov-kpi-public">0 <span class="unit">個</span></div>
+              <div class="kpi-footnote" id="ov-kpi-public-sub">登入同步後自動檢查</div>
             </button>
 
-            <button class="kpi-card kpi-card-btn kpi-accent-amber" type="button" data-mobile-jump="cleanup">
-              <div class="kpi-icon-box warn" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-              </div>
-              <div class="kpi-body">
+            <button class="kpi-card kpi-card-btn kpi-warroom kpi-accent-amber" type="button" data-mobile-jump="cleanup">
+              <div class="kpi-warroom-head">
                 <div class="kpi-label">重複檔案</div>
-                <div class="kpi-value warn tabular" id="ov-kpi-dups">0 <span class="unit">組</span></div>
-                <div class="kpi-footnote" id="ov-kpi-dups-sub">目前沒有重複檔案</div>
+                <div class="kpi-icon-box warn" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </div>
               </div>
+              <div class="kpi-value warn tabular" id="ov-kpi-dups">0 <span class="unit">組</span></div>
+              <div class="kpi-footnote" id="ov-kpi-dups-sub">目前沒有重複檔案</div>
             </button>
 
-            <button class="kpi-card kpi-card-btn kpi-accent-slate" type="button" data-mobile-jump="cleanup">
-              <div class="kpi-icon-box accent" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 6v6l4 2" />
-                </svg>
-              </div>
-              <div class="kpi-body">
+            <button class="kpi-card kpi-card-btn kpi-warroom kpi-accent-slate" type="button" data-mobile-jump="cleanup">
+              <div class="kpi-warroom-head">
                 <div class="kpi-label">久未開啟</div>
-                <div class="kpi-value tabular" id="ov-kpi-dormant">0 <span class="unit">個</span></div>
-                <div class="kpi-footnote" id="ov-kpi-dormant-sub">沒有超過 3 年未動</div>
+                <div class="kpi-icon-box accent" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                </div>
               </div>
+              <div class="kpi-value tabular" id="ov-kpi-dormant">0 <span class="unit">個</span></div>
+              <div class="kpi-footnote" id="ov-kpi-dormant-sub">沒有超過 3 年未動</div>
             </button>
           </div>
 
@@ -993,6 +995,6 @@
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261228g"></script>
+  <script type="module" src="./js/app.js?v=20261228h"></script>
 </body>
 </html>
