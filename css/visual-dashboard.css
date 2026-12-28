@@ -255,63 +255,55 @@
 
 .share-risk-body {
   display: grid;
-  grid-template-columns: 166px 1fr;
+  grid-template-columns: 174px 1fr;
   align-items: center;
   gap: 16px;
   margin: 6px 0 16px;
   flex: 1;
 }
 
-.concentric-wrap {
+.donut-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.concentric-svg {
-  width: 162px;
-  height: 162px;
+.donut-svg {
+  width: 170px;
+  height: 170px;
   overflow: visible;
 }
 
-.concentric-ring {
+.donut-segment {
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: stroke-width 0.16s ease, opacity 0.16s ease;
 }
 
-.concentric-ring[data-risk-filter="public"] {
-  fill: var(--risk-public-core);
+.donut-segment.dimmed {
+  opacity: 0.38;
 }
 
-.concentric-ring:hover {
-  opacity: 0.9;
-}
-
-.concentric-label {
-  font-size: 10px;
-  font-weight: 500;
-  pointer-events: none;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--bg-surface);
-  stroke-width: 3.5px;
-  stroke-linejoin: round;
-}
-
-.concentric-core-num {
-  font-size: 19px;
+.donut-center-num {
+  font-size: 32px;
   font-weight: 700;
-  fill: #ffffff;
-  pointer-events: none;
   text-anchor: middle;
+  pointer-events: none;
 }
 
-.concentric-core-sub {
-  font-size: 9.5px;
+.donut-center-label {
+  font-size: 12.5px;
   font-weight: 500;
-  fill: rgba(255, 255, 255, 0.92);
-  pointer-events: none;
+  fill: var(--text-primary);
   text-anchor: middle;
+  pointer-events: none;
+}
+
+.donut-center-pct {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--text-muted);
+  text-anchor: middle;
+  pointer-events: none;
 }
 
 .risk-rows {

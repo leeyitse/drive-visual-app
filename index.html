@@ -320,19 +320,7 @@
               </div>
 
               <div class="share-risk-body">
-                <div class="concentric-wrap">
-                  <svg class="concentric-svg" viewBox="0 0 160 160" role="img" aria-label="分享狀態分佈：公開連結 12、外部對象 29、公司內部 64">
-                    <circle class="concentric-ring" data-risk-filter="internal" cx="80" cy="80" r="74" fill="var(--risk-internal-bg)" stroke="var(--risk-internal-text)" stroke-width="2" />
-                    <text class="concentric-label" x="80" y="21" fill="var(--text-primary)">公司內部 64</text>
-
-                    <circle class="concentric-ring" data-risk-filter="external" cx="80" cy="80" r="52" fill="var(--risk-external-bg)" stroke="var(--risk-external-text)" stroke-width="2" />
-                    <text class="concentric-label" x="80" y="42" fill="var(--text-primary)">外部對象 29</text>
-
-                    <circle class="concentric-ring" data-risk-filter="public" cx="80" cy="80" r="30" fill="var(--risk-public-core)" />
-                    <text class="concentric-core-num tabular" x="80" y="79">12</text>
-                    <text class="concentric-core-sub" x="80" y="94">公開連結</text>
-                  </svg>
-                </div>
+                <div class="donut-wrap" id="share-donut-wrap"></div>
 
                 <div class="risk-rows">
                   <button class="risk-row-btn public" type="button" data-risk-filter="public">

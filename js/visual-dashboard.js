@@ -144,10 +144,93 @@ function renderTreemap() {
 }
 
 /* ==========================================================================
-   2. 分享狀態
+   2. 分享狀態（厚環形甜甜圈圖 Donut Chart）
    ========================================================================== */
 
+let hoveredRiskKey = null;
+
+function renderShareDonut() {
+  const wrap = document.getElementById('share-donut-wrap');
+  if (!wrap) return;
+
+  const { publicLink, externalUser, internalOrg } = MOCK_OVERVIEW.shareRisk;
+  const segments = [
+    { key: 'public', label: '公開連結', count: publicLink.count, colorVar: 'var(--risk-public-core)', textVar: 'var(--risk-public-text)' },
+    { key: 'external', label: '外部對象', count: externalUser.count, colorVar: 'var(--warn-solid)', textVar: 'var(--risk-external-text)' },
+    { key: 'internal', label: '公司內部', count: internalOrg.count, colorVar: 'var(--accent)', textVar: 'var(--risk-internal-text)' },
+  ];
+
+  const total = segments.reduce((sum, s) => sum + s.count, 0) || 1;
+  const r = 64;
+  const circumference = 2 * Math.PI * r;
+  const gapPx = 4.5;
+  const usable = circumference - gapPx * segments.length;
+
+  let offset = 0;
+  const activeKey = hoveredRiskKey || visState.activeRiskFilter;
+
+  const arcsHtml = segments
+    .map((seg) => {
+      const length = Math.max(4, (seg.count / total) * usable);
+      const dashArray = `${length.toFixed(2)} ${(circumference - length).toFixed(2)}`;
+      const dashOffset = (-offset).toFixed(2);
+      offset += length + gapPx;
+
+      const isFocused = activeKey === seg.key;
+      const isDimmed = Boolean(activeKey) && !isFocused;
+
+      return `
+        <circle
+          class="donut-segment ${isFocused ? 'focused' : ''} ${isDimmed ? 'dimmed' : ''}"
+          data-donut-key="${seg.key}"
+          cx="90"
+          cy="90"
+          r="${r}"
+          fill="none"
+          stroke="${seg.colorVar}"
+          stroke-width="${isFocused ? 25 : 21}"
+          stroke-dasharray="${dashArray}"
+          stroke-dashoffset="${dashOffset}"
+          transform="rotate(-90 90 90)"
+        />
+      `;
+    })
+    .join('');
+
+  // Center readout: focused segment if selected/hovered, else default highlight (public link alert)
+  const centerSeg = segments.find((s) => s.key === activeKey) || segments[0];
+  const centerPct = Math.round((centerSeg.count / total) * 100);
+
+  wrap.innerHTML = `
+    <svg class="donut-svg" viewBox="0 0 180 180" role="img" aria-label="分享狀態比例：公開連結 ${publicLink.count}、外部對象 ${externalUser.count}、公司內部 ${internalOrg.count}">
+      <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="21" opacity="0.35" />
+      ${arcsHtml}
+      <text class="donut-center-num tabular" x="90" y="88" fill="${centerSeg.textVar}">${centerSeg.count}</text>
+      <text class="donut-center-label" x="90" y="107">${escapeHtml(centerSeg.label)}</text>
+      <text class="donut-center-pct tabular" x="90" y="123">占 ${centerPct}%</text>
+    </svg>
+  `;
+
+  wrap.querySelectorAll('[data-donut-key]').forEach((circle) => {
+    circle.addEventListener('click', () => {
+      const key = circle.dataset.donutKey;
+      visState.activeRiskFilter = visState.activeRiskFilter === key ? null : key;
+      visState.wallChannel = 'A';
+      renderAllVisuals();
+    });
+    circle.addEventListener('mouseenter', () => {
+      hoveredRiskKey = circle.dataset.donutKey;
+      renderShareDonut();
+    });
+    circle.addEventListener('mouseleave', () => {
+      hoveredRiskKey = null;
+      renderShareDonut();
+    });
+  });
+}
+
 function updateShareRiskHighlights() {
+  renderShareDonut();
   document.querySelectorAll('.risk-row-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.riskFilter === visState.activeRiskFilter);
   });
