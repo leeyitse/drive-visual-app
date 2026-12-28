@@ -3,7 +3,7 @@
  * Cache-first for static app shell; network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m2-v3';
+const CACHE_NAME = 'drive-visual-pwa-m2-v4';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

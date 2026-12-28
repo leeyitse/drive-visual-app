@@ -399,17 +399,29 @@
 .channel-b-strip {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   padding: 11px 14px;
   border-radius: 12px;
   background: var(--readonly-bg);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 400;
   text-align: left;
   transition: background-color 0.14s ease;
+}
+
+.channel-b-main {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.channel-b-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .channel-b-strip:hover {
