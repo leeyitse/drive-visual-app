@@ -9,14 +9,14 @@ import {
   getClientIdOverride,
   isClientIdConfigured,
   setClientIdOverride,
-} from './config.js';
-import { applyTheme, cycleThemeMode, initTheme } from './theme.js';
-import { clearAllCache, getAllFiles, getAllMeta } from './db.js';
-import { getTokenState, requestAccessToken, revokeToken } from './auth.js';
-import { runSync } from './sync.js';
-import { analyzeDriveData } from './analyzer.js';
-import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js';
-import { initM3Ui, openSafetyGate, renderHistoryView } from './m3-ui.js';
+} from './config.js?v=20261228f';
+import { applyTheme, cycleThemeMode, initTheme } from './theme.js?v=20261228f';
+import { clearAllCache, getAllFiles, getAllMeta } from './db.js?v=20261228f';
+import { getTokenState, requestAccessToken, revokeToken } from './auth.js?v=20261228f';
+import { runSync } from './sync.js?v=20261228f';
+import { analyzeDriveData } from './analyzer.js?v=20261228f';
+import { initVisualDashboard, updateVisualDashboard } from './visual-dashboard.js?v=20261228f';
+import { initM3Ui, openSafetyGate, renderHistoryView } from './m3-ui.js?v=20261228f';
 
 const state = {
   activeView: 'overview',
@@ -211,13 +211,15 @@ function renderAll() {
 
   // M3 scope upgrade guidance banner (shown when previously synced under read-only scope)
   const reauthBanner = document.getElementById('m3-reauth-banner');
-  const hasFullDriveScope = meta.lastGrantedScope === APP_CONFIG.OAUTH_SCOPE;
+  const grantedScopes = String(meta.lastGrantedScope || '').split(/\s+/).filter(Boolean);
+  const hasFullDriveScope = grantedScopes.includes(APP_CONFIG.OAUTH_SCOPE);
+  const hasCachedData = Boolean(meta.lastSyncAt || files.length > 0);
   if (reauthBanner) {
-    reauthBanner.hidden = !(meta.lastSyncAt && !hasFullDriveScope);
+    reauthBanner.hidden = !(hasCachedData && !hasFullDriveScope);
   }
   const settingsPermEl = document.getElementById('settings-permission-status');
   if (settingsPermEl) {
-    if (!meta.lastSyncAt) {
+    if (!hasCachedData) {
       settingsPermEl.textContent = '尚未登入授權';
     } else if (hasFullDriveScope) {
       settingsPermEl.textContent = '完整整理權限（移到垃圾桶、移動、分享、上傳）';

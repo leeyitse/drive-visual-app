@@ -3,20 +3,20 @@
  * Plain Traditional Chinese, strictly enforces secondary whitelist checks before any write API.
  */
 
-import { formatBytes } from './analyzer.js';
-import { getAllFiles, getAllHistory, getAllMeta } from './db.js';
+import { formatBytes } from './analyzer.js?v=20261228f';
+import { getAllFiles, getAllHistory, getAllMeta } from './db.js?v=20261228f';
 import {
   getSelectableDestinationFolders,
   validateUploadPlan,
   validateWriteBatch,
-} from './safety-gate.js';
+} from './safety-gate.js?v=20261228f';
 import {
   executeMoveFiles,
   executeRevokePublicShares,
   executeTrashFiles,
   executeUndoHistory,
   executeUploadAndShare,
-} from './actions.js';
+} from './actions.js?v=20261228f';
 
 let notifyFn = () => {};
 let afterMutationFn = async () => {};

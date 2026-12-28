@@ -3,7 +3,7 @@
  * Consumes output of js/analyzer.js strictly (zero mock data, strictly read-only).
  */
 
-import { formatBytes } from './analyzer.js';
+import { formatBytes } from './analyzer.js?v=20261228f';
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
 const WALL_PAGE_SIZE = 24;
