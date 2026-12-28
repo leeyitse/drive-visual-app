@@ -1,22 +1,15 @@
 /**
- * Milestone 2 Visual Dashboard Controller (Mock Data Layout Prototype)
- * Renders and wires:
- * 1. Proportional Treemap with drill-down
- * 2. Share Risk Concentric Ring + Channel B Read-only bar
- * 3. Duplicate Group Cards (per-group keep/mark decisions)
- * 4. Dormant Year Timeline (click year to filter)
- * 5. File Card Wall + Table Mode toggle + Channel A/B switch
- * 6. Advisor De-identified Summary Export Modal (masking ON by default)
+ * Visual Dashboard Controller (Plain Traditional Chinese Copy, Mock Layout Preview)
  */
 
 import { MOCK_OVERVIEW } from './mock-data.js';
 
 const visState = {
   drilledCategoryId: null,
-  activeRiskFilter: null, // 'public' | 'external' | 'internal' | null
-  activeYearKey: null, // '2020'..'2026' | null
-  wallChannel: 'A', // 'A' | 'B'
-  wallMode: 'cards', // 'cards' | 'table'
+  activeRiskFilter: null,
+  activeYearKey: null,
+  wallChannel: 'A',
+  wallMode: 'cards',
   showSuspectedDups: false,
   selectedIds: new Set(
     MOCK_OVERVIEW.files.filter((f) => f.defaultSelected).map((f) => f.id)
@@ -57,7 +50,7 @@ function maskFilename(name, idx) {
 }
 
 /* ==========================================================================
-   1. Treemap (Proportional Area + Click Drill-Down)
+   1. 容量地圖（Treemap）
    ========================================================================== */
 
 function renderTreemap() {
@@ -73,7 +66,7 @@ function renderTreemap() {
   if (drilledCat) {
     stage.classList.add('drilled');
     backBtn.hidden = false;
-    subtitle.textContent = `已鑽入：${drilledCat.name}（${drilledCat.sizeGB} GB · ${drilledCat.percent}%）· 點下方區塊可篩選檔案牆`;
+    subtitle.textContent = `目前檢視：${drilledCat.name}（${drilledCat.sizeGB} GB，占 ${drilledCat.percent}%）`;
 
     stage.innerHTML = drilledCat.children
       .map(
@@ -94,7 +87,7 @@ function renderTreemap() {
 
     stage.querySelectorAll('[data-tm-folder]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        notifyFn(`已聚焦資料夾 ${btn.dataset.tmFolder}（下方已篩選對應分類檔案）`, 'safe');
+        notifyFn(`已篩選資料夾 ${btn.dataset.tmFolder}`, 'safe');
         document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -103,7 +96,7 @@ function renderTreemap() {
 
   stage.classList.remove('drilled');
   backBtn.hidden = true;
-  subtitle.textContent = '面積＝容量大小 · 顏色＝類型 · 點任一區塊鑽進檢視資料夾';
+  subtitle.textContent = '區塊越大占的空間越多，點一下可看裡面的資料夾';
 
   const byCol = (col) => MOCK_OVERVIEW.treemap.find((c) => c.column === col);
   const archive = byCol('left-top');
@@ -151,7 +144,7 @@ function renderTreemap() {
 }
 
 /* ==========================================================================
-   2. Share Risk Concentric Ring & Filter Highlights
+   2. 分享狀態
    ========================================================================== */
 
 function updateShareRiskHighlights() {
@@ -161,7 +154,7 @@ function updateShareRiskHighlights() {
 }
 
 /* ==========================================================================
-   3. Duplicate Group Cards
+   3. 重複的檔案（白話，不顯示 MD5 編號）
    ========================================================================== */
 
 function renderDuplicateCards() {
@@ -182,8 +175,8 @@ function renderDuplicateCards() {
           const isKeep = item.id === keepId;
           return `
             <button class="dup-item-row ${isKeep ? 'keep' : ''}" type="button" data-dup-group="${group.id}" data-dup-keep="${item.id}">
-              <span>${isKeep ? '✓ 保留：' : '□ 清理：'}${escapeHtml(item.path)}</span>
-              <span class="tabular">${escapeHtml(item.sizeLabel)}</span>
+              <span class="dup-item-path">${isKeep ? '✓ 保留：' : '多餘：'}${escapeHtml(item.path)}</span>
+              <span class="dup-item-size tabular">${escapeHtml(item.sizeLabel)}</span>
             </button>
           `;
         })
@@ -195,11 +188,12 @@ function renderDuplicateCards() {
             <span class="dup-group-title" title="${escapeHtml(group.title)}">${escapeHtml(group.title)}</span>
             <span class="dup-reclaim tabular">${escapeHtml(group.reclaimableLabel)}</span>
           </div>
-          ${itemsHtml}
+          <p class="dup-plain-note">${escapeHtml(group.plainNote)}</p>
+          <div class="dup-items-list">${itemsHtml}</div>
           <div class="dup-group-foot">
-            <span class="mono">${escapeHtml(group.checksumLabel)}</span>
+            <span class="dup-count-label">${escapeHtml(group.countLabel)}</span>
             <button class="btn-amber ${isMarked ? 'marked' : ''}" type="button" data-dup-mark="${group.id}">
-              ${isMarked ? '✓ 已標記' : '加入清理'}
+              ${isMarked ? '✓ 已加入' : '加入清理'}
             </button>
           </div>
         </article>
@@ -221,7 +215,7 @@ function renderDuplicateCards() {
         visState.markedDupGroups.delete(gid);
       } else {
         visState.markedDupGroups.add(gid);
-        notifyFn('已標記為待清理清單（M2 僅預覽，實際移至垃圾桶將於 M3 開放）。', 'safe');
+        notifyFn('已加入待清理清單（目前只能看，實際清理功能之後才開放）。', 'safe');
       }
       renderDuplicateCards();
     });
@@ -229,7 +223,7 @@ function renderDuplicateCards() {
 }
 
 /* ==========================================================================
-   4. Dormant Year Timeline
+   4. 久未開啟的檔案（年份時間軸）
    ========================================================================== */
 
 function renderTimeline() {
@@ -240,7 +234,7 @@ function renderTimeline() {
 
   chart.innerHTML = MOCK_OVERVIEW.timeline
     .map((item) => {
-      const barHeight = Math.max(20, Math.round((item.sizeGB / maxGB) * 92));
+      const barHeight = Math.max(22, Math.round((item.sizeGB / maxGB) * 108));
       const isActive = visState.activeYearKey === item.key;
       return `
         <button class="timeline-col-btn ${isActive ? 'active' : ''}" type="button" data-year-filter="${item.key}" aria-pressed="${isActive}">
@@ -264,7 +258,7 @@ function renderTimeline() {
 }
 
 /* ==========================================================================
-   5. File Card Wall & Table Mode
+   5. 檔案清單（區塊式／條列式）
    ========================================================================== */
 
 function getFilteredWallFiles() {
@@ -290,8 +284,8 @@ function renderActiveFilterChip() {
     if (cat) parts.push(`分類：${cat.name}`);
   }
   if (visState.activeRiskFilter) {
-    const riskMap = { public: '連結公開紅標', external: '指定外部人員', internal: '內部共用' };
-    parts.push(`分享風險：${riskMap[visState.activeRiskFilter]}`);
+    const riskMap = { public: '公開連結', external: '指定外部對象', internal: '公司內部共用' };
+    parts.push(`分享：${riskMap[visState.activeRiskFilter]}`);
   }
   if (visState.activeYearKey) {
     parts.push(`年份：${visState.activeYearKey === '2020' ? '≤2020' : visState.activeYearKey}`);
@@ -311,7 +305,6 @@ function renderWall() {
   const summaryEl = document.getElementById('wall-selection-summary');
   if (!container) return;
 
-  // Update channel & mode tabs
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
     const active = btn.dataset.wallChannel === visState.wallChannel;
     btn.classList.toggle('active', active);
@@ -329,8 +322,8 @@ function renderWall() {
   if (files.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
-        <h3>此篩選條件下沒有範例檔案</h3>
-        <p>點上方「×」清除篩選條件，或切換其他年份／分類區塊檢視。</p>
+        <h3>這個條件下沒有符合的檔案</h3>
+        <p>點上方「×」清除篩選，就能看到全部檔案。</p>
       </div>
     `;
   } else if (visState.wallMode === 'cards') {
@@ -340,7 +333,7 @@ function renderWall() {
           .map((file) => {
             const isSelected = !isChannelB && visState.selectedIds.has(file.id);
             const tagsHtml = file.tags
-              .map((t) => `<span class="tag ${t.tone}">${escapeHtml(t.text)}</span>`)
+              .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
               .join('');
 
             return `
@@ -349,7 +342,7 @@ function renderWall() {
                   <span class="file-type-badge ${file.typeClass}">${escapeHtml(file.typeLabel)}</span>
                   ${
                     isChannelB
-                      ? '<span class="tag readonly">🔒 僅檢視</span>'
+                      ? '<span class="tag readonly">🔒 只能看</span>'
                       : `<input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" />`
                   }
                 </div>
@@ -372,13 +365,13 @@ function renderWall() {
         <table class="wall-table">
           <thead>
             <tr>
-              ${isChannelB ? '' : '<th style="width: 36px;">選</th>'}
+              ${isChannelB ? '' : '<th style="width: 40px;">選</th>'}
               <th>類型</th>
               <th>檔案名稱</th>
-              <th>路徑 / 分享來源</th>
-              <th>容量（quotaBytesUsed）</th>
+              <th>位置 / 分享者</th>
+              <th>大小</th>
               <th>最後修改</th>
-              <th>標籤</th>
+              <th>狀態</th>
             </tr>
           </thead>
           <tbody>
@@ -386,7 +379,7 @@ function renderWall() {
               .map((file) => {
                 const isSelected = !isChannelB && visState.selectedIds.has(file.id);
                 const tagsHtml = file.tags
-                  .map((t) => `<span class="tag ${t.tone}">${escapeHtml(t.text)}</span>`)
+                  .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
                   .join(' ');
                 return `
                   <tr>
@@ -395,7 +388,7 @@ function renderWall() {
                         ? ''
                         : `<td><input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" /></td>`
                     }
-                    <td><span class="file-type-badge ${file.typeClass}" style="height:24px; min-width:38px;">${escapeHtml(file.typeLabel)}</span></td>
+                    <td><span class="file-type-badge ${file.typeClass}" style="height:24px; min-width:40px;">${escapeHtml(file.typeLabel)}</span></td>
                     <td><strong>${escapeHtml(file.name)}</strong></td>
                     <td style="color: var(--text-muted);">${escapeHtml(file.path)}</td>
                     <td class="tabular">${escapeHtml(file.sizeLabel)}</td>
@@ -420,7 +413,6 @@ function renderWall() {
     });
   });
 
-  // Update selection bar (Channel B has NO write/selection bar per spec v2!)
   if (selectionBar) {
     selectionBar.hidden = isChannelB;
     if (!isChannelB && summaryEl) {
@@ -428,13 +420,13 @@ function renderWall() {
         (f) => f.channel === 'A' && visState.selectedIds.has(f.id)
       );
       const totalBytes = selectedFiles.reduce((acc, f) => acc + (f.sizeBytes || 0), 0);
-      summaryEl.textContent = `已勾選 ${selectedFiles.length} 筆（合計 ${formatBytesCompact(totalBytes)}）`;
+      summaryEl.textContent = `已選 ${selectedFiles.length} 個檔案（共 ${formatBytesCompact(totalBytes)}）`;
     }
   }
 }
 
 /* ==========================================================================
-   6. Advisor Summary Export Modal (Default Masked)
+   6. 匯出摘要視窗（預設隱藏真實檔名）
    ========================================================================== */
 
 function buildExportContent() {
@@ -444,26 +436,25 @@ function buildExportContent() {
     .map((f, idx) => ({
       name: mask ? maskFilename(f.name, idx) : f.name,
       size: f.sizeLabel,
-      risk: f.tags.map((t) => t.text).join(', '),
+      status: f.tags.map((t) => t.text).join(', '),
     }));
 
   const payload = {
     generatedAt: new Date().toISOString(),
-    dataSource: 'M2_MOCK_LAYOUT_PREVIEW',
-    scope: 'drive.metadata.readonly (電腦同步區已 100% 排除)',
+    note: '舉例資料版式預覽',
     filenameMasked: mask,
     storageSummary: {
       myDriveUsedGB: MOCK_OVERVIEW.storage.usedGB,
       quotaLimitGB: MOCK_OVERVIEW.storage.limitGB,
-      channelACount: MOCK_OVERVIEW.storage.channelACount,
-      channelBReadOnlyCount: MOCK_OVERVIEW.storage.channelBCount,
+      myFilesCount: MOCK_OVERVIEW.storage.channelACount,
+      sharedWithMeCount: MOCK_OVERVIEW.storage.channelBCount,
     },
     categories: MOCK_OVERVIEW.treemap.map((c) => ({
       category: c.name,
       sizeGB: c.sizeGB,
       percent: c.percent,
     })),
-    shareRiskSummary: {
+    shareSummary: {
       publicLink: MOCK_OVERVIEW.shareRisk.publicLink.count,
       publicEditable: MOCK_OVERVIEW.shareRisk.publicLink.editableCount,
       externalUsers: MOCK_OVERVIEW.shareRisk.externalUser.count,
@@ -484,26 +475,25 @@ function buildExportContent() {
     return JSON.stringify(payload, null, 2);
   }
 
-  const lines = [
-    `# Google Drive 健檢摘要（${mask ? '已去識別化遮罩' : '原始檔名'}）`,
-    `- 範圍：我的雲端硬碟通道 A（電腦同步區已整區排除）`,
-    `- 已用空間：${payload.storageSummary.myDriveUsedGB} GB / ${payload.storageSummary.quotaLimitGB} GB（口徑：quotaBytesUsed）`,
-    `- 檔案數：通道 A ${payload.storageSummary.channelACount.toLocaleString()} 檔｜通道 B（僅檢視）${payload.storageSummary.channelBReadOnlyCount} 檔`,
+  return [
+    `# Google Drive 空間健檢摘要（${mask ? '已隱藏真實檔名' : '顯示原始檔名'}）`,
+    `- 範圍：我的雲端硬碟（電腦同步的檔案已自動排除）`,
+    `- 已用空間：${payload.storageSummary.myDriveUsedGB} GB / ${payload.storageSummary.quotaLimitGB} GB`,
+    `- 檔案數量：我擁有的 ${payload.storageSummary.myFilesCount.toLocaleString()} 個｜別人分享給我的 ${payload.storageSummary.sharedWithMeCount} 個`,
     '',
-    '## 1. 容量分類佔比',
+    '## 1. 各類型占用的空間',
     ...payload.categories.map((c) => `- ${c.category}：${c.sizeGB} GB（${c.percent}%）`),
     '',
-    '## 2. 分享風險分佈',
-    `- 連結公開紅標：${payload.shareRiskSummary.publicLink} 筆（其中 ${payload.shareRiskSummary.publicEditable} 筆可編輯）`,
-    `- 指定外部人員：${payload.shareRiskSummary.externalUsers} 筆`,
-    `- 內部共用：${payload.shareRiskSummary.internalOrg} 筆`,
-    ...publicFiles.map((f) => `  - \`${f.name}\`（${f.size} · ${f.risk}）`),
+    '## 2. 分享狀態',
+    `- 公開連結：${payload.shareSummary.publicLink} 個（其中 ${payload.shareSummary.publicEditable} 個可編輯）`,
+    `- 指定外部對象：${payload.shareSummary.externalUsers} 個`,
+    `- 公司內部共用：${payload.shareSummary.internalOrg} 個`,
+    ...publicFiles.map((f) => `  - \`${f.name}\`（${f.size} · ${f.status}）`),
     '',
-    '## 3. 重複檔與多年未動',
-    `- MD5 精準重複：${payload.duplicateGroups.totalGroups} 組（可釋放 ${payload.duplicateGroups.reclaimableGB} GB）`,
-    `- 3 年以上未異動：${payload.dormant3YearsPlus.count} 檔（佔用 ${payload.dormant3YearsPlus.sizeGB} GB）`,
-  ];
-  return lines.join('\n');
+    '## 3. 重複與久未開啟的檔案',
+    `- 重複的檔案：${payload.duplicateGroups.totalGroups} 組（可空出 ${payload.duplicateGroups.reclaimableGB} GB）`,
+    `- 超過 3 年未動：${payload.dormant3YearsPlus.count} 個（共占 ${payload.dormant3YearsPlus.sizeGB} GB）`,
+  ].join('\n');
 }
 
 function renderExportModal() {
@@ -541,13 +531,11 @@ function renderAllVisuals() {
 export function initVisualDashboard({ onNotify } = {}) {
   if (typeof onNotify === 'function') notifyFn = onNotify;
 
-  // Treemap Back
   document.getElementById('btn-treemap-back')?.addEventListener('click', () => {
     visState.drilledCategoryId = null;
     renderAllVisuals();
   });
 
-  // Share Risk Concentric Circles + List Rows
   document.querySelectorAll('[data-risk-filter]').forEach((el) => {
     el.addEventListener('click', () => {
       const key = el.dataset.riskFilter;
@@ -557,14 +545,12 @@ export function initVisualDashboard({ onNotify } = {}) {
     });
   });
 
-  // Jump to Channel B
   document.getElementById('btn-jump-channel-b')?.addEventListener('click', () => {
     visState.wallChannel = 'B';
     renderAllVisuals();
     document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // Mobile quick risk filter
   document.getElementById('btn-mobile-filter-public')?.addEventListener('click', () => {
     visState.activeRiskFilter = 'public';
     visState.wallChannel = 'A';
@@ -572,14 +558,12 @@ export function initVisualDashboard({ onNotify } = {}) {
     document.getElementById('section-file-wall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // Toggle suspected Google native duplicate group
   document.getElementById('btn-toggle-suspected')?.addEventListener('click', (e) => {
     visState.showSuspectedDups = !visState.showSuspectedDups;
-    e.currentTarget.textContent = visState.showSuspectedDups ? '隱藏疑似組' : '顯示疑似組';
+    e.currentTarget.textContent = visState.showSuspectedDups ? '隱藏疑似重複' : '看疑似重複';
     renderDuplicateCards();
   });
 
-  // Wall channel & view mode switches
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
     btn.addEventListener('click', () => {
       visState.wallChannel = btn.dataset.wallChannel;
@@ -601,17 +585,15 @@ export function initVisualDashboard({ onNotify } = {}) {
     renderAllVisuals();
   });
 
-  // M3 Read-only Preview buttons
   document.querySelectorAll('[data-m3-preview]').forEach((btn) => {
     btn.addEventListener('click', () => {
       notifyFn(
-        `「${btn.dataset.m3Preview}」屬 M3 寫入功能；目前為 M2 唯讀視覺版式預覽，不會對 Drive 執行任何異動。`,
+        `「${btn.dataset.m3Preview}」之後才會開放，目前只能看、不能改。`,
         'warn'
       );
     });
   });
 
-  // Advisor Export Modal
   document.getElementById('btn-export-advisor')?.addEventListener('click', openExportModal);
   document.getElementById('btn-mobile-export')?.addEventListener('click', openExportModal);
   document.getElementById('btn-close-export-modal')?.addEventListener('click', closeExportModal);
@@ -634,9 +616,9 @@ export function initVisualDashboard({ onNotify } = {}) {
   document.getElementById('btn-copy-export')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(buildExportContent());
-      notifyFn('已複製健檢摘要至剪貼簿（無自動外傳）。', 'safe');
+      notifyFn('已複製摘要，不會自動外傳。', 'safe');
     } catch {
-      notifyFn('無法存取剪貼簿，請直接手動選取上方文字複製。', 'warn');
+      notifyFn('無法自動複製，請手動選取上方文字。', 'warn');
     }
   });
 
@@ -646,10 +628,10 @@ export function initVisualDashboard({ onNotify } = {}) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `drive-health-summary.${ext}`;
+    a.download = `drive-summary.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
-    notifyFn(`已下載 drive-health-summary.${ext}。`, 'safe');
+    notifyFn(`已下載 drive-summary.${ext}。`, 'safe');
   });
 
   renderAllVisuals();

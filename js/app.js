@@ -172,26 +172,25 @@ function renderAll() {
 
   if (state.syncing) {
     statusDot.className = 'status-dot syncing';
-    statusText.textContent = '同步中…';
+    statusText.textContent = '更新中…';
   } else if (meta.lastSyncAt) {
-    const syncKindLabel = meta.lastSyncType === 'incremental' ? '增量同步' : '全量掃描';
     statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
-    statusText.textContent = `IndexedDB 快取 · ${files.length.toLocaleString()} 檔 · 資料截至 ${formatTimeOnly(meta.lastSyncAt)}（${syncKindLabel}）`;
+    statusText.textContent = `已暫存 ${files.length.toLocaleString()} 個檔案 · ${formatTimeOnly(meta.lastSyncAt)} 更新`;
   } else {
     statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
     statusText.textContent = isOnline
-      ? `IndexedDB 快取 · ${MOCK_OVERVIEW.totalCachedFiles.toLocaleString()} 檔 · ${MOCK_OVERVIEW.syncRelativeText}`
-      : '離線 · 尚無快取資料';
+      ? `已暫存 ${MOCK_OVERVIEW.totalCachedFiles.toLocaleString()} 個檔案 · ${MOCK_OVERVIEW.syncRelativeText}`
+      : '目前離線 · 尚無暫存資料';
   }
 
   if (!isOnline || (meta.lastSyncAt && !tokenState.isValid)) {
     offlineBanner.hidden = false;
     if (!isOnline) {
-      offlineTitle.textContent = `離線模式 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
-      offlineDesc.textContent = '目前裝置處於離線狀態，仍可直接查閱 IndexedDB 本機快取；恢復連線後按「立即同步」即可增量更新。';
+      offlineTitle.textContent = `離線瀏覽 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
+      offlineDesc.textContent = '目前沒有網路，仍可直接看上次存下來的資料；恢復連線後點「立即同步」即可更新。';
     } else {
-      offlineTitle.textContent = `快取離線優先瀏覽 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
-      offlineDesc.textContent = '目前無有效 OAuth Token，但瀏覽快取無需登入；點「立即同步」時才觸發約 2 秒重新授權續期。';
+      offlineTitle.textContent = `離線優先瀏覽 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
+      offlineDesc.textContent = '目前可以直接看上次存下來的資料，要更新再點「立即同步」。';
     }
   } else {
     offlineBanner.hidden = true;
@@ -202,22 +201,20 @@ function renderAll() {
   const emailText = document.getElementById('account-email-text');
   if (user?.emailAddress) {
     authDot.className = `status-dot ${tokenState.isValid ? 'online' : 'offline'}`;
-    emailText.textContent = tokenState.isValid
-      ? user.emailAddress
-      : `${user.emailAddress}（已快取）`;
+    emailText.textContent = user.emailAddress;
   } else {
     authDot.className = 'status-dot online';
-    emailText.textContent = `${MOCK_OVERVIEW.userEmail}（一鍵登入）`;
+    emailText.textContent = '一鍵登入';
   }
 
   // Sidebar counts
   const navTotal = document.getElementById('nav-pill-total');
-  if (navTotal) navTotal.textContent = meta.lastSyncAt ? `${files.length.toLocaleString()} 檔` : 'M1';
+  if (navTotal) navTotal.textContent = meta.lastSyncAt ? `${files.length.toLocaleString()} 個` : '檢查';
 
   const sidebarExcluded = document.getElementById('sidebar-excluded-count');
   if (sidebarExcluded) {
     const shownExcluded = meta.lastSyncAt ? stats.excludedCount : MOCK_OVERVIEW.storage.excludedCount;
-    sidebarExcluded.textContent = `已排除 ${shownExcluded.toLocaleString()} 筆`;
+    sidebarExcluded.textContent = `${shownExcluded.toLocaleString()} 個`;
   }
 
   // M1 Verification View KPIs (real IndexedDB data)
@@ -231,9 +228,9 @@ function renderAll() {
   document.getElementById('kpi-storage-used').innerHTML =
     `${escapeHtml(formatBytes(usedBytes))} <span class="unit">/ ${limitBytes > 0 ? escapeHtml(formatBytes(limitBytes)) : '—'}</span>`;
 
-  document.getElementById('kpi-channel-a').innerHTML = `${stats.channelACount.toLocaleString()} <span class="unit">檔</span>`;
-  document.getElementById('kpi-channel-b').innerHTML = `${stats.channelBCount.toLocaleString()} <span class="unit">檔</span>`;
-  document.getElementById('kpi-excluded').innerHTML = `${stats.excludedCount.toLocaleString()} <span class="unit">檔</span>`;
+  document.getElementById('kpi-channel-a').innerHTML = `${stats.channelACount.toLocaleString()} <span class="unit">個</span>`;
+  document.getElementById('kpi-channel-b').innerHTML = `${stats.channelBCount.toLocaleString()} <span class="unit">個</span>`;
+  document.getElementById('kpi-excluded').innerHTML = `${stats.excludedCount.toLocaleString()} <span class="unit">個</span>`;
 
   document.getElementById('verify-count-a').textContent = stats.channelACount.toLocaleString();
   document.getElementById('verify-bytes-a').textContent = formatBytes(usedBytes);

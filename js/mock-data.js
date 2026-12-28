@@ -1,14 +1,13 @@
 /**
- * Mock Dataset for Milestone 2 Visual Layout Review
- * Strictly aligned with approved mockup (docs/04-desktop-light-v2.png & 05-mobile-light-v2.png).
- * Used ONLY for visual layout sign-off before wiring real IndexedDB / Drive sync data.
+ * Mock Dataset for Visual Layout Review (Plain Traditional Chinese Copy)
+ * Used for layout sign-off before wiring real IndexedDB / Drive sync data.
  */
 
 export const MOCK_OVERVIEW = {
   isMock: true,
   userEmail: 'demo@example.com',
   totalCachedFiles: 14280,
-  syncRelativeText: '2 分鐘前增量同步',
+  syncRelativeText: '2 分鐘前更新',
   storage: {
     usedGB: 68.4,
     limitGB: 100,
@@ -24,57 +23,52 @@ export const MOCK_OVERVIEW = {
     duplicateReclaimableGB: 4.2,
     dormantCount: 412,
     dormantGB: 11.8,
-    undoRecordsCount: 5,
   },
 
-  /**
-   * Treemap hierarchy: area = quotaBytesUsed, color = file category.
-   * Clicking any category drills down into its folder children.
-   */
   treemap: [
     {
       id: 'cat-archive',
-      name: '壓縮 / 備份檔',
-      shortLabel: '壓縮備份',
+      name: '壓縮與備份',
+      shortLabel: '壓縮與備份',
       sizeGB: 18.1,
       percent: 26.5,
       subtitle: '/暫存整理 · 含 14 組重複',
       colorKey: 'archive',
       column: 'left-top',
       children: [
-        { id: 'f-arch-1', name: '/暫存整理', sizeGB: 9.4, percent: 51.9, subtitle: '24 檔 · 含 9 組 MD5 重複', colorKey: 'archive' },
-        { id: 'f-arch-2', name: '/專案歸檔/2023', sizeGB: 5.2, percent: 28.7, subtitle: '18 檔 · 活動原圖備份', colorKey: 'archive' },
-        { id: 'f-arch-3', name: '/舊版系統封存', sizeGB: 3.5, percent: 19.4, subtitle: '11 檔 · 3 年以上未動', colorKey: 'archive' },
+        { id: 'f-arch-1', name: '/暫存整理', sizeGB: 9.4, percent: 51.9, subtitle: '24 個檔案 · 含 9 組重複', colorKey: 'archive' },
+        { id: 'f-arch-2', name: '/專案歸檔/2023', sizeGB: 5.2, percent: 28.7, subtitle: '18 個檔案 · 活動原圖備份', colorKey: 'archive' },
+        { id: 'f-arch-3', name: '/舊版系統封存', sizeGB: 3.5, percent: 19.4, subtitle: '11 個檔案 · 超過 3 年未動', colorKey: 'archive' },
       ],
     },
     {
       id: 'cat-doc',
-      name: '簡報 / PDF',
-      shortLabel: '簡報 / PDF',
+      name: '簡報與 PDF',
+      shortLabel: '簡報與 PDF',
       sizeGB: 13.2,
       percent: 19.3,
       subtitle: '/業務資料 · /簡報歸檔',
       colorKey: 'doc',
       column: 'left-bottom',
       children: [
-        { id: 'f-doc-1', name: '/簡報歸檔', sizeGB: 7.6, percent: 57.6, subtitle: '312 檔 · 歷年產品簡報', colorKey: 'doc' },
-        { id: 'f-doc-2', name: '/業務資料', sizeGB: 3.9, percent: 29.5, subtitle: '485 檔 · 報價與型錄', colorKey: 'doc' },
-        { id: 'f-doc-3', name: '/合約與標案 PDF', sizeGB: 1.7, percent: 12.9, subtitle: '140 檔', colorKey: 'doc' },
+        { id: 'f-doc-1', name: '/簡報歸檔', sizeGB: 7.6, percent: 57.6, subtitle: '312 個檔案 · 歷年產品簡報', colorKey: 'doc' },
+        { id: 'f-doc-2', name: '/業務資料', sizeGB: 3.9, percent: 29.5, subtitle: '485 個檔案 · 報價與型錄', colorKey: 'doc' },
+        { id: 'f-doc-3', name: '/合約與標案 PDF', sizeGB: 1.7, percent: 12.9, subtitle: '140 個檔案', colorKey: 'doc' },
       ],
     },
     {
       id: 'cat-video',
-      name: '影片 / 影音素材',
-      shortLabel: '影片',
+      name: '影片素材',
+      shortLabel: '影片素材',
       sizeGB: 26.4,
       percent: 38.6,
-      subtitle: '/媒體素材 · /發表會錄影 · 142 檔',
+      subtitle: '/媒體素材 · /發表會錄影 · 142 個檔案',
       colorKey: 'video',
       column: 'middle',
       children: [
-        { id: 'f-vid-1', name: '/媒體素材/2025', sizeGB: 13.8, percent: 52.3, subtitle: '68 檔 · 發表會側拍原始檔', colorKey: 'video' },
-        { id: 'f-vid-2', name: '/發表會錄影', sizeGB: 8.4, percent: 31.8, subtitle: '41 檔 · 4K 剪輯母帶', colorKey: 'video' },
-        { id: 'f-vid-3', name: '/教學錄影存檔', sizeGB: 4.2, percent: 15.9, subtitle: '33 檔 · 2021–2023', colorKey: 'video' },
+        { id: 'f-vid-1', name: '/媒體素材/2025', sizeGB: 13.8, percent: 52.3, subtitle: '68 個檔案 · 發表會側拍', colorKey: 'video' },
+        { id: 'f-vid-2', name: '/發表會錄影', sizeGB: 8.4, percent: 31.8, subtitle: '41 個檔案 · 4K 剪輯檔', colorKey: 'video' },
+        { id: 'f-vid-3', name: '/教學錄影存檔', sizeGB: 4.2, percent: 15.9, subtitle: '33 個檔案 · 2021–2023', colorKey: 'video' },
       ],
     },
     {
@@ -83,44 +77,45 @@ export const MOCK_OVERVIEW = {
       shortLabel: '圖片照片',
       sizeGB: 8.4,
       percent: 12.3,
-      subtitle: '2,910 檔',
+      subtitle: '2,910 個檔案',
       colorKey: 'image',
       column: 'right-top',
       children: [
-        { id: 'f-img-1', name: '/活動攝影精選', sizeGB: 4.9, percent: 58.3, subtitle: '1,420 檔', colorKey: 'image' },
-        { id: 'f-img-2', name: '/產品去背圖庫', sizeGB: 2.3, percent: 27.4, subtitle: '980 檔', colorKey: 'image' },
-        { id: 'f-img-3', name: '/截圖暫存', sizeGB: 1.2, percent: 14.3, subtitle: '510 檔', colorKey: 'image' },
+        { id: 'f-img-1', name: '/活動攝影精選', sizeGB: 4.9, percent: 58.3, subtitle: '1,420 個檔案', colorKey: 'image' },
+        { id: 'f-img-2', name: '/產品去背圖庫', sizeGB: 2.3, percent: 27.4, subtitle: '980 個檔案', colorKey: 'image' },
+        { id: 'f-img-3', name: '/截圖暫存', sizeGB: 1.2, percent: 14.3, subtitle: '510 個檔案', colorKey: 'image' },
       ],
     },
     {
       id: 'cat-other',
-      name: '文件 / 其他',
+      name: '文件與其他',
       shortLabel: '文件與其他',
       sizeGB: 2.3,
       percent: 3.3,
-      subtitle: '試算表與散檔',
+      subtitle: '試算表與其他檔案',
       colorKey: 'other',
       column: 'right-bottom',
       children: [
         { id: 'f-oth-1', name: '/業務資料/2024', sizeGB: 1.4, percent: 60.9, subtitle: '試算表與報表', colorKey: 'other' },
-        { id: 'f-oth-2', name: '/根目錄散檔', sizeGB: 0.9, percent: 39.1, subtitle: '待分類文件', colorKey: 'other' },
+        { id: 'f-oth-2', name: '/根目錄散檔', sizeGB: 0.9, percent: 39.1, subtitle: '待整理文件', colorKey: 'other' },
       ],
     },
   ],
 
   shareRisk: {
-    publicLink: { key: 'public', label: '連結公開', sub: '知道連結即可檢視/編輯', count: 12, editableCount: 3 },
-    externalUser: { key: 'external', label: '指定外部人員', sub: '個人 Email 共用', count: 29 },
-    internalOrg: { key: 'internal', label: '內部共用', sub: '同組織網域存取', count: 64 },
-    channelBSharedWithMe: { count: 184, sizeLabel: '0 GB' },
+    publicLink: { key: 'public', label: '公開連結', sub: '有連結就能看或編輯', count: 12, editableCount: 3 },
+    externalUser: { key: 'external', label: '指定外部對象', sub: '分享給外部 Email', count: 29 },
+    internalOrg: { key: 'internal', label: '公司內部共用', sub: '同組織成員可看', count: 64 },
+    channelBSharedWithMe: { count: 184 },
   },
 
   duplicateGroups: [
     {
       id: 'dup-1',
       title: '活動原圖備份.zip',
-      reclaimableLabel: '可清出 1.24 GB',
-      checksumLabel: 'MD5: 8a4f...91c2（2 份）',
+      reclaimableLabel: '可空出 1.24 GB',
+      plainNote: '這 2 份內容完全一樣，留一份就好，清掉多餘的可以空出 1.24 GB',
+      countLabel: '共 2 份相同檔案',
       isSuspected: false,
       items: [
         { id: 'd1-a', path: '/專案歸檔/2023', sizeLabel: '1.24 GB', keep: true },
@@ -130,8 +125,9 @@ export const MOCK_OVERVIEW = {
     {
       id: 'dup-2',
       title: '2025_產品型錄_v3.pdf',
-      reclaimableLabel: '可清出 340 MB',
-      checksumLabel: 'MD5: 3e19...b04a（3 份）',
+      reclaimableLabel: '可空出 340 MB',
+      plainNote: '這 3 份內容完全一樣，留一份就好，清掉多餘的可以空出 340 MB',
+      countLabel: '共 3 份相同檔案',
       isSuspected: false,
       items: [
         { id: 'd2-a', path: '/業務資料/定稿', sizeLabel: '170 MB', keep: true },
@@ -141,12 +137,13 @@ export const MOCK_OVERVIEW = {
     {
       id: 'dup-3',
       title: 'Q3_通路合作提案（Google 簡報）',
-      reclaimableLabel: '疑似重複 · 0 B',
-      checksumLabel: '無 MD5 · 依檔名＋時間疑似標記',
+      reclaimableLabel: '疑似重複',
+      plainNote: '檔名與修改時間相近，建議點開確認是否為同一份簡報',
+      countLabel: '共 2 份疑似重複',
       isSuspected: true,
       items: [
-        { id: 'd3-a', path: '/簡報歸檔/2025', sizeLabel: '原生檔', keep: true },
-        { id: 'd3-b', path: '/根目錄散檔', sizeLabel: '原生檔', keep: false },
+        { id: 'd3-a', path: '/簡報歸檔/2025', sizeLabel: '線上簡報', keep: true },
+        { id: 'd3-b', path: '/根目錄散檔', sizeLabel: '線上簡報', keep: false },
       ],
     },
   ],
@@ -162,7 +159,6 @@ export const MOCK_OVERVIEW = {
   ],
 
   files: [
-    // Channel A (Owned by me, traces to root)
     {
       id: 'm-1',
       name: '2024_Q4_通路報價草稿.xlsx',
@@ -176,7 +172,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-other',
       channel: 'A',
       shareRisk: 'public',
-      tags: [{ text: '連結公開 · 可編輯', tone: 'danger' }],
+      tags: [{ text: '公開連結 · 可編輯', tone: 'danger' }],
       defaultSelected: true,
     },
     {
@@ -192,7 +188,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-archive',
       channel: 'A',
       shareRisk: 'none',
-      tags: [{ text: 'MD5 完全重複', tone: 'warn' }],
+      tags: [{ text: '內容重複', tone: 'warn' }],
       defaultSelected: true,
     },
     {
@@ -208,7 +204,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-doc',
       channel: 'A',
       shareRisk: 'internal',
-      tags: [{ text: '3 年以上未動', tone: 'neutral' }],
+      tags: [{ text: '超過 3 年未動', tone: 'neutral' }],
       defaultSelected: true,
     },
     {
@@ -224,7 +220,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-video',
       channel: 'A',
       shareRisk: 'external',
-      tags: [{ text: '容量大戶 Top 5', tone: 'info' }],
+      tags: [{ text: '占空間前 5 名', tone: 'info' }],
       defaultSelected: false,
     },
     {
@@ -240,10 +236,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-archive',
       channel: 'A',
       shareRisk: 'public',
-      tags: [
-        { text: '5 年以上未動', tone: 'danger' },
-        { text: '連結公開', tone: 'danger' },
-      ],
+      tags: [{ text: '超過 5 年未動', tone: 'danger' }],
       defaultSelected: false,
     },
     {
@@ -259,10 +252,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-doc',
       channel: 'A',
       shareRisk: 'external',
-      tags: [
-        { text: 'MD5 完全重複', tone: 'warn' },
-        { text: '外部共用', tone: 'warn' },
-      ],
+      tags: [{ text: '內容重複', tone: 'warn' }],
       defaultSelected: false,
     },
     {
@@ -278,7 +268,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-video',
       channel: 'A',
       shareRisk: 'internal',
-      tags: [{ text: '5 年以上未動', tone: 'danger' }],
+      tags: [{ text: '超過 5 年未動', tone: 'danger' }],
       defaultSelected: false,
     },
     {
@@ -294,16 +284,16 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-image',
       channel: 'A',
       shareRisk: 'public',
-      tags: [{ text: '連結公開', tone: 'danger' }],
+      tags: [{ text: '公開連結', tone: 'danger' }],
       defaultSelected: false,
     },
 
-    // Channel B (Shared with me — Strictly Read-Only)
+    // Shared with me (Read-Only)
     {
       id: 'mb-1',
       name: '2026_廠商聯合行銷素材包.zip',
-      path: '分享者：Amy Lin (amy@partner.co)',
-      sizeLabel: '0 B（不計我的容量）',
+      path: '分享者：Amy Lin',
+      sizeLabel: '不占你的空間',
       sizeBytes: 0,
       modifiedDate: '2026-02-18',
       yearKey: '2026',
@@ -312,14 +302,14 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-archive',
       channel: 'B',
       shareRisk: 'channel-b',
-      tags: [{ text: '🔒 通道 B · 僅檢視', tone: 'readonly' }],
+      tags: [{ text: '🔒 只能看', tone: 'readonly' }],
       defaultSelected: false,
     },
     {
       id: 'mb-2',
       name: '外部顧問_Q1健檢報告.pdf',
-      path: '分享者：External Advisor (advisor@example.com)',
-      sizeLabel: '0 B（不計我的容量）',
+      path: '分享者：外部顧問',
+      sizeLabel: '不占你的空間',
       sizeBytes: 0,
       modifiedDate: '2026-01-29',
       yearKey: '2026',
@@ -328,14 +318,14 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-doc',
       channel: 'B',
       shareRisk: 'channel-b',
-      tags: [{ text: '🔒 通道 B · 僅檢視', tone: 'readonly' }],
+      tags: [{ text: '🔒 只能看', tone: 'readonly' }],
       defaultSelected: false,
     },
     {
       id: 'mb-3',
       name: '年度經銷商共用價目表.xlsx',
-      path: '分享者：Kevin Wu (kevin@vendor.tw)',
-      sizeLabel: '0 B（不計我的容量）',
+      path: '分享者：Kevin Wu',
+      sizeLabel: '不占你的空間',
       sizeBytes: 0,
       modifiedDate: '2025-11-08',
       yearKey: '2025',
@@ -344,7 +334,7 @@ export const MOCK_OVERVIEW = {
       categoryId: 'cat-other',
       channel: 'B',
       shareRisk: 'channel-b',
-      tags: [{ text: '🔒 通道 B · 僅檢視', tone: 'readonly' }],
+      tags: [{ text: '🔒 只能看', tone: 'readonly' }],
       defaultSelected: false,
     },
   ],

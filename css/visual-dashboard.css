@@ -292,6 +292,10 @@
   font-weight: 500;
   pointer-events: none;
   text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
 }
 
 .concentric-core-num {
@@ -353,24 +357,39 @@
 }
 
 .risk-row-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 13px;
   font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
-.risk-row-btn.public .risk-row-title { color: var(--risk-public-text); }
-.risk-row-btn.external .risk-row-title { color: var(--risk-external-text); }
-.risk-row-btn.internal .risk-row-title { color: var(--risk-internal-text); }
+.risk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.risk-dot.public { background: var(--danger-solid); }
+.risk-dot.external { background: var(--warn-solid); }
+.risk-dot.internal { background: var(--accent); }
 
 .risk-row-sub {
   font-size: 11.5px;
   font-weight: 400;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .risk-row-num {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .risk-row-btn.public .risk-row-num { color: var(--risk-public-text); }
@@ -381,21 +400,16 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
+  justify-content: flex-start;
+  padding: 11px 14px;
   border-radius: 12px;
   background: var(--readonly-bg);
-  border: 1px solid var(--readonly-border);
-  color: var(--readonly-text);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   text-align: left;
   transition: background-color 0.14s ease;
-}
-
-.channel-b-strip span {
-  white-space: nowrap;
 }
 
 .channel-b-strip:hover {
@@ -407,31 +421,40 @@
 }
 
 /* ==========================================================================
-   Middle Row: Duplicate Group Cards (~56%) + Dormant Timeline (~44%)
+   Middle Row: 重複的檔案 (~56%) + 久未開啟的檔案 (~44%) — Aligned Bottom Edges
    ========================================================================== */
 
 .mid-visual-grid {
   display: grid;
-  grid-template-columns: 1.28fr 1fr;
+  grid-template-columns: 1.32fr 1fr;
   gap: 18px;
   margin-bottom: 20px;
+  align-items: stretch;
+}
+
+.mid-visual-grid > .card {
+  display: flex;
+  flex-direction: column;
 }
 
 .dup-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  align-items: stretch;
+  flex: 1;
 }
 
 .dup-group-card {
+  height: 100%;
   border-radius: 14px;
   border: 1px solid var(--border-color);
   border-top: 3px solid var(--warn-solid);
   background: var(--bg-surface-subtle);
-  padding: 15px 16px;
+  padding: 16px 17px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .dup-group-card.suspected {
@@ -446,7 +469,7 @@
 }
 
 .dup-group-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -459,6 +482,20 @@
   font-weight: 600;
   color: var(--risk-external-text);
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dup-plain-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.dup-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .dup-item-row {
@@ -467,7 +504,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 11px;
   border-radius: 9px;
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
@@ -477,31 +514,58 @@
   text-align: left;
 }
 
+.dup-item-path {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.dup-item-size {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .dup-item-row.keep {
   background: var(--safe-bg);
   border-color: var(--safe-border);
-  color: var(--safe-text);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
+/* Nelson Rule: Dark mode selection does not use green; use calm blue-slate */
+[data-theme="dark"] .dup-item-row.keep {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
 .dup-group-foot {
+  margin-top: auto;
+  padding-top: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 11.5px;
+  gap: 10px;
+  font-size: 12px;
   color: var(--text-muted);
+}
+
+.dup-count-label {
+  white-space: nowrap;
 }
 
 .btn-amber {
   background: var(--warn-solid);
   border: none;
   color: #ffffff;
-  padding: 5px 11px;
-  font-size: 12px;
+  padding: 6px 14px;
+  min-width: 82px;
+  font-size: 12.5px;
   font-weight: 500;
   border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-amber:hover {
@@ -509,17 +573,23 @@
 }
 
 .btn-amber.marked {
-  background: var(--safe-solid);
+  background: var(--accent);
 }
 
 /* Dormant Timeline Bar Chart */
+.timeline-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .timeline-chart {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: end;
   gap: 8px;
-  height: 172px;
-  padding: 14px 4px 6px;
+  min-height: 196px;
+  flex: 1;
+  padding: 16px 4px 8px;
 }
 
 .timeline-col-btn {
@@ -577,14 +647,22 @@
 }
 
 .timeline-legend {
+  margin-top: auto;
+  padding-top: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 12px;
   font-size: var(--text-helper);
   color: var(--text-muted);
+}
+
+.timeline-legend-items {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .legend-dot {
@@ -595,8 +673,15 @@
 }
 
 /* ==========================================================================
-   Bottom Row: File Card Wall + Table Toggle + M3 Selection Preview Bar
+   Bottom Row: 檔案清單（區塊式 / 條列式）
    ========================================================================== */
+
+.wall-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
 .wall-controls {
   display: flex;

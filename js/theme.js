@@ -14,9 +14,9 @@ export function getThemeMode() {
     const saved = localStorage.getItem(APP_CONFIG.STORAGE_KEY_THEME);
     if (VALID_MODES.has(saved)) return saved;
   } catch {
-    // Fallback to system
+    // Fallback to light
   }
-  return 'system';
+  return 'light';
 }
 
 export function resolveEffectiveTheme(mode = getThemeMode()) {
