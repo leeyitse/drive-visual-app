@@ -3,7 +3,7 @@
  * Consumes output of js/analyzer.js strictly (zero mock data, strictly read-only).
  */
 
-import { filterWallFiles, formatBytes } from './analyzer.js?v=20261228k';
+import { filterWallFiles, formatBytes } from './analyzer.js?v=20261228l';
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
 const WALL_PAGE_SIZE = 24;
@@ -830,6 +830,68 @@ function renderWall() {
       </div>
     `;
   } else {
+    const desktopRowsHtml = visibleFiles
+      .map((file) => {
+        const isReadOnlyB = file.channel === 'B';
+        const isSelected = !isReadOnlyB && visState.selectedIds.has(file.id);
+        const tagsHtml = file.tags
+          .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
+          .join(' ');
+        return `
+          <tr>
+            ${
+              onlyChannelB
+                ? ''
+                : `<td>${
+                    isReadOnlyB
+                      ? '<span title="別人分享給我的檔案只能看">🔒</span>'
+                      : `<input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" />`
+                  }</td>`
+            }
+            <td><span class="file-type-badge ${file.typeClass}" style="height:24px; min-width:40px;">${escapeHtml(file.typeLabel)}</span></td>
+            <td><strong>${escapeHtml(file.name)}</strong></td>
+            <td style="color: var(--text-muted);">${escapeHtml(file.path)}</td>
+            <td class="tabular">${escapeHtml(file.sizeLabel)}</td>
+            <td class="tabular">${escapeHtml(file.modifiedDate)}</td>
+            <td>${tagsHtml}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    const mobileRowsHtml = visibleFiles
+      .map((file) => {
+        const isReadOnlyB = file.channel === 'B';
+        const isSelected = !isReadOnlyB && visState.selectedIds.has(file.id);
+        const tagsHtml = file.tags
+          .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
+          .join('');
+        const checkHtml = onlyChannelB
+          ? ''
+          : isReadOnlyB
+          ? '<span class="wall-m-lock" title="別人分享給我的檔案只能看">🔒</span>'
+          : `<label class="wall-m-check-wrap"><input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" /></label>`;
+        return `
+          <article class="wall-m-item ${isSelected ? 'is-selected' : ''}">
+            <div class="wall-m-row1">
+              ${checkHtml}
+              <span class="file-type-badge ${file.typeClass} wall-m-type">${escapeHtml(file.typeLabel)}</span>
+              <span class="wall-m-name">${escapeHtml(file.name)}</span>
+            </div>
+            <div class="wall-m-row2">
+              <span class="wall-m-path">${escapeHtml(file.path)}</span>
+              <span class="wall-m-meta-nums">
+                <span class="wall-m-size tabular">${escapeHtml(file.sizeLabel)}</span>
+                <span class="wall-m-dot" aria-hidden="true">·</span>
+                <span class="wall-m-date tabular">${escapeHtml(file.modifiedDate)}</span>
+              </span>
+            </div>
+            ${tagsHtml ? `<div class="wall-m-row3">${tagsHtml}</div>` : ''}
+          </article>
+        `;
+      })
+      .join('');
+
     container.innerHTML = `
       <div class="wall-table-wrap">
         <table class="wall-table">
@@ -838,7 +900,7 @@ function renderWall() {
               ${
                 onlyChannelB
                   ? ''
-                  : `<th style="width: 40px;"><input class="wall-checkbox" id="chk-wall-table-select-all" type="checkbox" ${allSelectableChecked ? 'checked' : ''} aria-label="全選目前篩選結果" /></th>`
+                  : `<th style="width: 40px;"><input class="wall-checkbox" id="chk-wall-table-select-all" data-wall-select-all type="checkbox" ${allSelectableChecked ? 'checked' : ''} aria-label="全選目前篩選結果" /></th>`
               }
               <th>類型</th>
               <th>檔案名稱</th>
@@ -849,46 +911,32 @@ function renderWall() {
             </tr>
           </thead>
           <tbody>
-            ${visibleFiles
-              .map((file) => {
-                const isReadOnlyB = file.channel === 'B';
-                const isSelected = !isReadOnlyB && visState.selectedIds.has(file.id);
-                const tagsHtml = file.tags
-                  .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
-                  .join(' ');
-                return `
-                  <tr>
-                    ${
-                      onlyChannelB
-                        ? ''
-                        : `<td>${
-                            isReadOnlyB
-                              ? '<span title="別人分享給我的檔案只能看">🔒</span>'
-                              : `<input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" />`
-                          }</td>`
-                    }
-                    <td><span class="file-type-badge ${file.typeClass}" style="height:24px; min-width:40px;">${escapeHtml(file.typeLabel)}</span></td>
-                    <td><strong>${escapeHtml(file.name)}</strong></td>
-                    <td style="color: var(--text-muted);">${escapeHtml(file.path)}</td>
-                    <td class="tabular">${escapeHtml(file.sizeLabel)}</td>
-                    <td class="tabular">${escapeHtml(file.modifiedDate)}</td>
-                    <td>${tagsHtml}</td>
-                  </tr>
-                `;
-              })
-              .join('')}
+            ${desktopRowsHtml}
           </tbody>
         </table>
       </div>
+      <div class="wall-mobile-list" aria-label="檔案條列清單">
+        ${
+          onlyChannelB
+            ? ''
+            : `<label class="wall-m-select-all">
+                <input class="wall-checkbox" data-wall-select-all type="checkbox" ${allSelectableChecked ? 'checked' : ''} />
+                <span>全選目前篩選結果</span>
+              </label>`
+        }
+        ${mobileRowsHtml}
+      </div>
     `;
 
-    document.getElementById('chk-wall-table-select-all')?.addEventListener('change', (e) => {
-      if (e.target.checked) {
-        for (const f of selectableFiltered) visState.selectedIds.add(f.id);
-      } else {
-        for (const f of selectableFiltered) visState.selectedIds.delete(f.id);
-      }
-      renderWall();
+    container.querySelectorAll('[data-wall-select-all]').forEach((el) => {
+      el.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          for (const f of selectableFiltered) visState.selectedIds.add(f.id);
+        } else {
+          for (const f of selectableFiltered) visState.selectedIds.delete(f.id);
+        }
+        renderWall();
+      });
     });
   }
 

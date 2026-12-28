@@ -1403,7 +1403,7 @@ button {
   }
 
   .main-content {
-    padding: 12px 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
+    padding: 12px 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 36px);
   }
 
   .banner.banner-compact {
@@ -1431,6 +1431,8 @@ button {
 
   .card {
     padding: 16px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .warroom-panel {
@@ -1451,6 +1453,36 @@ button {
     margin-bottom: 14px;
   }
 
+  /* Mobile Overview One-Screen Full-Height 2x2 KPI Fill (Zero lower-half empty gap) */
+  html[data-mobile-tab="overview"] .main-content {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--topbar-height) - env(safe-area-inset-top, 0px));
+    padding: 10px 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  html[data-mobile-tab="overview"] #view-overview.active {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  html[data-mobile-tab="overview"] .kpi-grid.mobile-sec-overview {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(148px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+
+  html[data-mobile-tab="overview"] .mobile-overview-strip {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -1462,9 +1494,10 @@ button {
     flex-direction: column;
     align-items: stretch;
     justify-content: space-between;
-    padding: 15px 15px 16px;
-    min-height: 150px;
-    gap: 6px;
+    height: 100%;
+    padding: 18px 16px;
+    min-height: 148px;
+    gap: 8px;
     border-radius: 18px;
   }
 
@@ -1474,14 +1507,14 @@ button {
   .kpi-warroom .kpi-icon-box,
   .kpi-warroom .ring-wrap,
   .kpi-warroom .ring-svg {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 
   .kpi-icon-box svg,
   .kpi-warroom .kpi-icon-box svg {
-    width: 20px;
-    height: 20px;
+    width: 23px;
+    height: 23px;
   }
 
   .kpi-body {
@@ -1490,19 +1523,53 @@ button {
 
   .kpi-label,
   .kpi-warroom .kpi-label {
-    font-size: 15px;
+    font-size: 16.5px;
     font-weight: 700;
   }
 
   .kpi-value,
   .kpi-warroom .kpi-value {
-    font-size: 32px;
+    font-size: clamp(32px, 9.2vw, 42px);
     font-weight: 800;
+    margin: auto 0;
   }
 
   .kpi-footnote,
   .kpi-warroom .kpi-footnote {
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Settings Page Mobile Stack & Bottom Nav Clearance */
+  #view-settings {
+    padding-bottom: 24px;
+  }
+
+  #view-settings .card {
+    padding: 20px 18px;
+  }
+
+  #view-settings .metric-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 13px 14px;
+  }
+
+  #view-settings .metric-val {
+    text-align: left;
+    width: 100%;
+  }
+
+  #view-settings .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #view-settings .form-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .mobile-nav {
@@ -1557,6 +1624,46 @@ button {
   }
 }
 
+/* Shorter Mobile Viewports (e.g. 667px height): keep 2x2 KPIs + safety pill cleanly in one screen */
+@media (max-width: 960px) and (max-height: 700px) {
+  html[data-mobile-tab="overview"] .kpi-grid.mobile-sec-overview {
+    grid-template-rows: repeat(2, minmax(118px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .kpi-card,
+  .kpi-card.kpi-warroom {
+    padding: 13px 14px;
+    min-height: 118px;
+    gap: 4px;
+  }
+
+  .kpi-warroom .kpi-icon-box,
+  .kpi-warroom .ring-wrap,
+  .kpi-warroom .ring-svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .kpi-warroom .kpi-icon-box svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .kpi-warroom .kpi-label {
+    font-size: 15px;
+  }
+
+  .kpi-warroom .kpi-value {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+
+  .kpi-warroom .kpi-footnote {
+    font-size: 12.5px;
+  }
+}
+
 @media (max-width: 480px) {
   .brand-prefix,
   .brand-mid {
@@ -1571,15 +1678,118 @@ button {
     padding: 5px 10px;
     font-size: 12px;
   }
+}
 
-  .kpi-card,
-  .kpi-card.kpi-warroom {
-    padding: 14px 14px 15px;
-    min-height: 144px;
+/* ==========================================================================
+   Settings Page Enlarged Typography & Spacing (Desktop + Mobile Sync)
+   ========================================================================== */
+
+#view-settings .detail-grid {
+  gap: 22px;
+}
+
+#view-settings .card {
+  padding: 28px 30px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#view-settings .card-title {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+#view-settings .card-subtitle {
+  font-size: 14.5px;
+  margin-top: 6px;
+}
+
+#view-settings .form-group {
+  margin-bottom: 20px;
+}
+
+#view-settings .form-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+#view-settings .form-input {
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  padding: 12px 14px;
+  min-height: 46px;
+}
+
+#view-settings .metric-list {
+  gap: 12px;
+  margin-bottom: 22px !important;
+}
+
+#view-settings .metric-row {
+  padding: 14px 16px;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+#view-settings .metric-key {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+#view-settings .metric-val {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#view-settings .form-actions {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#view-settings .btn {
+  font-size: 15px;
+  padding: 10px 18px;
+  min-height: 44px;
+}
+
+@media (max-width: 960px) {
+  #view-settings {
+    padding-bottom: 32px;
   }
 
-  .kpi-value,
-  .kpi-warroom .kpi-value {
-    font-size: 30px;
+  #view-settings .card {
+    padding: 20px 18px;
+  }
+
+  #view-settings .metric-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 13px 14px;
+  }
+
+  #view-settings .metric-val {
+    text-align: left;
+    width: 100%;
+  }
+
+  #view-settings .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #view-settings .form-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
