@@ -25,7 +25,7 @@ export const APP_CONFIG = Object.freeze({
 
   DRIVE_API_BASE: 'https://www.googleapis.com/drive/v3',
   STORAGE_KEY_CLIENT_ID_OVERRIDE: 'drive_visual_client_id_override',
-  STORAGE_KEY_THEME: 'drive_visual_theme_mode',
+  STORAGE_KEY_THEME: 'drive_visual_theme_v2',
 });
 
 /**

@@ -194,11 +194,11 @@ function renderAll() {
   if (!isOnline || (meta.lastSyncAt && !tokenState.isValid)) {
     offlineBanner.hidden = false;
     if (!isOnline) {
-      offlineTitle.textContent = `離線瀏覽 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
-      offlineDesc.textContent = '目前沒有網路，仍可直接看上次存下來的資料；恢復連線後點「立即同步」即可更新。';
+      offlineTitle.textContent = `目前沒有網路，看的是上次存下來的資料（截至 ${formatDateTime(meta.lastSyncAt)}）`;
+      offlineDesc.textContent = '恢復連線後點右上角「立即同步」就會更新最新資料。';
     } else {
-      offlineTitle.textContent = `離線優先瀏覽 · 資料截至 ${formatDateTime(meta.lastSyncAt)}`;
-      offlineDesc.textContent = '目前可以直接看上次存下來的資料，要更新再點「立即同步」。';
+      offlineTitle.textContent = `目前看的是上次存下來的資料（截至 ${formatDateTime(meta.lastSyncAt)}）`;
+      offlineDesc.textContent = '可以直接瀏覽，需要最新資料再點右上角「立即同步」。';
     }
   } else {
     offlineBanner.hidden = true;

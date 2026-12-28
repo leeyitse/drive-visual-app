@@ -181,6 +181,7 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 /* Topbar */
@@ -650,14 +651,15 @@ button {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 18px 20px;
+  padding: 18px 18px;
   min-height: 122px;
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 13px;
   text-align: left;
   width: 100%;
+  min-width: 0;
   transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
@@ -676,8 +678,8 @@ button {
 }
 
 .kpi-icon-box {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -686,8 +688,8 @@ button {
 }
 
 .kpi-icon-box svg {
-  width: 24px;
-  height: 24px;
+  width: 23px;
+  height: 23px;
 }
 
 .kpi-icon-box.accent { background: var(--accent-soft); color: var(--accent); }
@@ -707,12 +709,10 @@ button {
   color: var(--text-secondary);
   margin-bottom: 4px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .kpi-value {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -733,21 +733,19 @@ button {
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* Circular Storage Ring (Exact same 54px x 54px footprint as KPI icons) */
+/* Circular Storage Ring (Exact same 50px x 50px footprint as KPI icons) */
 .ring-wrap {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
 }
 
 .ring-svg {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   transform: rotate(-90deg);
 }
 

@@ -4,7 +4,7 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m2-v10';
+const CACHE_NAME = 'drive-visual-pwa-m2-v11';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

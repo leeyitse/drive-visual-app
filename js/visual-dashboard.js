@@ -72,9 +72,16 @@ function renderOverviewKpis() {
   }
   if (usedSubEl) {
     usedSubEl.textContent = a.storage.limitBytes > 0
-      ? `共 ${a.storage.limitLabel} · 不含電腦同步`
+      ? `共 ${a.storage.limitLabel}（不含電腦）`
       : '不含電腦同步的檔案';
   }
+
+  // Sync excluded count identically across desktop sidebar and mobile pill
+  const excludedText = `${a.storage.excludedCount.toLocaleString()} 個`;
+  const sideEx = document.getElementById('sidebar-excluded-count');
+  const mobEx = document.getElementById('mobile-excluded-count');
+  if (sideEx) sideEx.textContent = excludedText;
+  if (mobEx) mobEx.textContent = excludedText;
 
   // KPI 2: Public Link Alert
   const pubEl = document.getElementById('ov-kpi-public');
@@ -229,8 +236,8 @@ function renderTreemap() {
   // Clamp column weights so small categories remain clickable & legible
   const colW1 = Math.max(26, Math.round((leftSum / totalBytes) * 100));
   const colW2 = Math.max(28, Math.round((midSum / totalBytes) * 100));
-  const colW3 = Math.max(22, Math.round((rightSum / totalBytes) * 100));
-  stage.style.gridTemplateColumns = `${colW1}fr ${colW2}fr ${colW3}fr`;
+  const colW3 = Math.max(24, Math.round((rightSum / totalBytes) * 100));
+  stage.style.gridTemplateColumns = `minmax(0, ${colW1}fr) minmax(0, ${colW2}fr) minmax(0, ${colW3}fr)`;
 
   const leftTopFlex = Math.max(30, Math.round((cLeftTop.sizeBytes / leftSum) * 100));
   const leftBotFlex = Math.max(30, 100 - leftTopFlex);
