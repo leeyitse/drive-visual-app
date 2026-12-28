@@ -3,7 +3,7 @@
  * Consumes output of js/analyzer.js strictly (zero mock data, strictly read-only).
  */
 
-import { formatBytes } from './analyzer.js?v=20261228f';
+import { filterWallFiles, formatBytes } from './analyzer.js?v=20261228g';
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
 const WALL_PAGE_SIZE = 24;
@@ -19,7 +19,11 @@ const visState = {
   drilledFolderPath: null,
   activeRiskFilter: null,
   activeYearKey: null,
-  wallChannel: 'A',
+  wallChannel: 'all', // 'all' | 'A' | 'B' (synced with filterStatus)
+  filterStatus: 'all',
+  filterType: 'all',
+  filterTime: 'all',
+  filterSize: 'all',
   wallMode: 'cards',
   wallSearch: '',
   wallLimit: WALL_PAGE_SIZE,
@@ -547,52 +551,167 @@ function renderTimeline() {
    5. 檔案清單（區塊式／條列式 + 搜尋 + 分頁）
    ========================================================================== */
 
+const FILTER_LABELS = {
+  status: {
+    public: '狀態：公開連結',
+    public_edit: '狀態：公開連結可編輯',
+    shared_person: '狀態：指定人分享',
+    duplicate: '狀態：內容重複',
+    dormant3y: '狀態：超過 3 年未動',
+    owned: '狀態：我擁有的',
+    shared_with_me: '狀態：別人分享給我的（只能看）',
+  },
+  type: {
+    image: '類型：圖片',
+    video: '類型：影片',
+    slide: '類型：簡報',
+    sheet: '類型：試算表',
+    doc: '類型：文件',
+    archive: '類型：壓縮檔',
+    other: '類型：其他',
+  },
+  time: {
+    '30d': '時間：最近 30 天',
+    this_year: '時間：今年',
+    last_year: '時間：去年',
+    over3y: '時間：3 年以上未動',
+  },
+  size: {
+    gt100m: '大小：100 MB 以上',
+    '10m_100m': '大小：10–100 MB',
+    lt10m: '大小：10 MB 以下',
+  },
+};
+
+function clearAllWallFilters() {
+  visState.drilledCategoryId = null;
+  visState.drilledFolderPath = null;
+  visState.activeRiskFilter = null;
+  visState.activeYearKey = null;
+  visState.filterStatus = 'all';
+  visState.filterType = 'all';
+  visState.filterTime = 'all';
+  visState.filterSize = 'all';
+  visState.wallChannel = 'all';
+  visState.wallSearch = '';
+  visState.wallLimit = WALL_PAGE_SIZE;
+  const searchEl = document.getElementById('wall-search-input');
+  if (searchEl) searchEl.value = '';
+}
+
 function getFilteredWallFiles() {
   if (!currentAnalysis) return [];
-  const q = visState.wallSearch.trim().toLowerCase();
-
-  return currentAnalysis.files.filter((file) => {
-    if (file.channel !== visState.wallChannel) return false;
-    if (q && !file.name.toLowerCase().includes(q) && !file.path.toLowerCase().includes(q)) {
-      return false;
-    }
-    if (visState.wallChannel === 'A') {
-      if (visState.drilledCategoryId && file.categoryId !== visState.drilledCategoryId) return false;
-      if (visState.drilledFolderPath && file.path !== visState.drilledFolderPath) return false;
-      if (visState.activeRiskFilter && file.shareRisk !== visState.activeRiskFilter) return false;
-      if (visState.activeYearKey && file.yearKey !== visState.activeYearKey) return false;
-    }
-    return true;
+  return filterWallFiles(currentAnalysis.files, {
+    status: visState.filterStatus,
+    type: visState.filterType,
+    time: visState.filterTime,
+    size: visState.filterSize,
+    search: visState.wallSearch,
+    drilledCategoryId: visState.drilledCategoryId,
+    drilledFolderPath: visState.drilledFolderPath,
+    activeRiskFilter: visState.activeRiskFilter,
+    activeYearKey: visState.activeYearKey,
   });
 }
 
-function renderActiveFilterChip() {
-  const chip = document.getElementById('wall-active-filter');
-  const text = document.getElementById('wall-active-filter-text');
-  if (!chip || !text || !currentAnalysis) return;
+function syncFilterControlsAndChips() {
+  const statusEl = document.getElementById('filter-status');
+  const typeEl = document.getElementById('filter-type');
+  const timeEl = document.getElementById('filter-time');
+  const sizeEl = document.getElementById('filter-size');
+  const clearAllBtn = document.getElementById('btn-clear-all-filters');
+  const chipsContainer = document.getElementById('wall-active-chips');
+  const legacyChip = document.getElementById('wall-active-filter');
 
-  const parts = [];
-  if (visState.drilledCategoryId) {
+  if (legacyChip) legacyChip.hidden = true;
+
+  const pairs = [
+    [statusEl, visState.filterStatus],
+    [typeEl, visState.filterType],
+    [timeEl, visState.filterTime],
+    [sizeEl, visState.filterSize],
+  ];
+  for (const [el, val] of pairs) {
+    if (!el) continue;
+    if (el.value !== val) el.value = val;
+    el.closest('.filter-pill-group')?.classList.toggle('is-active', val !== 'all');
+  }
+
+  const chips = [];
+  if (visState.filterStatus !== 'all' && FILTER_LABELS.status[visState.filterStatus]) {
+    chips.push({ key: 'status', text: FILTER_LABELS.status[visState.filterStatus] });
+  }
+  if (visState.filterType !== 'all' && FILTER_LABELS.type[visState.filterType]) {
+    chips.push({ key: 'type', text: FILTER_LABELS.type[visState.filterType] });
+  }
+  if (visState.filterTime !== 'all' && FILTER_LABELS.time[visState.filterTime]) {
+    chips.push({ key: 'time', text: FILTER_LABELS.time[visState.filterTime] });
+  }
+  if (visState.filterSize !== 'all' && FILTER_LABELS.size[visState.filterSize]) {
+    chips.push({ key: 'size', text: FILTER_LABELS.size[visState.filterSize] });
+  }
+  if (visState.wallSearch.trim()) {
+    chips.push({ key: 'search', text: `搜尋：「${visState.wallSearch.trim()}」` });
+  }
+  if (visState.drilledCategoryId && currentAnalysis) {
     const cat = currentAnalysis.treemap.find((c) => c.id === visState.drilledCategoryId);
-    if (cat) parts.push(`分類：${cat.name}`);
+    if (cat) chips.push({ key: 'drilledCategoryId', text: `地圖分類：${cat.name}` });
   }
   if (visState.drilledFolderPath) {
-    parts.push(`資料夾：${visState.drilledFolderPath}`);
+    chips.push({ key: 'drilledFolderPath', text: `資料夾：${visState.drilledFolderPath}` });
   }
   if (visState.activeRiskFilter) {
     const riskMap = { public: '公開連結', external: '指定外部對象', internal: '公司內部共用' };
-    parts.push(`分享：${riskMap[visState.activeRiskFilter]}`);
+    chips.push({ key: 'activeRiskFilter', text: `分享圖：${riskMap[visState.activeRiskFilter]}` });
   }
-  if (visState.activeYearKey) {
+  if (visState.activeYearKey && currentAnalysis) {
     const oldest = currentAnalysis.timeline[0]?.key;
-    parts.push(`年份：${visState.activeYearKey === oldest ? `≤${oldest}` : visState.activeYearKey}`);
+    chips.push({
+      key: 'activeYearKey',
+      text: `年份：${visState.activeYearKey === oldest ? `≤${oldest}` : visState.activeYearKey}`,
+    });
   }
 
-  if (parts.length === 0 || visState.wallChannel === 'B') {
-    chip.hidden = true;
-  } else {
-    chip.hidden = false;
-    text.textContent = parts.join(' · ');
+  if (clearAllBtn) {
+    clearAllBtn.hidden = chips.length === 0;
+  }
+
+  if (chipsContainer) {
+    chipsContainer.innerHTML = chips
+      .map(
+        (c) => `
+          <span class="active-filter-chip">
+            <span>${escapeHtml(c.text)}</span>
+            <button type="button" data-remove-chip="${c.key}" aria-label="移除 ${escapeHtml(c.text)}">×</button>
+          </span>
+        `
+      )
+      .join('');
+
+    chipsContainer.querySelectorAll('[data-remove-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.removeChip;
+        if (key === 'status') {
+          visState.filterStatus = 'all';
+          visState.wallChannel = 'all';
+        } else if (key === 'type') visState.filterType = 'all';
+        else if (key === 'time') visState.filterTime = 'all';
+        else if (key === 'size') visState.filterSize = 'all';
+        else if (key === 'search') {
+          visState.wallSearch = '';
+          const searchEl = document.getElementById('wall-search-input');
+          if (searchEl) searchEl.value = '';
+        } else if (key === 'drilledCategoryId') {
+          visState.drilledCategoryId = null;
+          visState.drilledFolderPath = null;
+        } else if (key === 'drilledFolderPath') visState.drilledFolderPath = null;
+        else if (key === 'activeRiskFilter') visState.activeRiskFilter = null;
+        else if (key === 'activeYearKey') visState.activeYearKey = null;
+
+        visState.wallLimit = WALL_PAGE_SIZE;
+        renderAllVisuals();
+      });
+    });
   }
 }
 
@@ -600,10 +719,23 @@ function renderWall() {
   const container = document.getElementById('wall-content');
   const selectionBar = document.getElementById('wall-selection-bar');
   const summaryEl = document.getElementById('wall-selection-summary');
+  const filterSummaryEl = document.getElementById('wall-filter-summary');
+  const selectAllBtn = document.getElementById('btn-wall-select-all-filtered');
   if (!container || !currentAnalysis) return;
 
+  // Keep quick channel tabs aligned with filterStatus
+  const activeChannelTab =
+    visState.filterStatus === 'owned'
+      ? 'A'
+      : visState.filterStatus === 'shared_with_me'
+        ? 'B'
+        : visState.filterStatus === 'all'
+          ? 'all'
+          : 'A';
+  visState.wallChannel = activeChannelTab;
+
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
-    const active = btn.dataset.wallChannel === visState.wallChannel;
+    const active = btn.dataset.wallChannel === activeChannelTab;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-selected', String(active));
   });
@@ -611,11 +743,38 @@ function renderWall() {
     btn.classList.toggle('active', btn.dataset.wallMode === visState.wallMode);
   });
 
-  renderActiveFilterChip();
+  syncFilterControlsAndChips();
 
   const allFiltered = getFilteredWallFiles();
+  const filteredTotalBytes = allFiltered.reduce((acc, f) => acc + (f.sizeBytes || 0), 0);
+  const selectableFiltered = allFiltered.filter((f) => f.channel === 'A');
+  const selectableFilteredIds = new Set(selectableFiltered.map((f) => f.id));
+
+  // Strictly scope selection to current filtered Channel A results (never act on filtered-out files!)
+  for (const id of Array.from(visState.selectedIds)) {
+    if (!selectableFilteredIds.has(id)) {
+      visState.selectedIds.delete(id);
+    }
+  }
+
+  if (filterSummaryEl) {
+    filterSummaryEl.textContent = currentAnalysis.hasSyncedData
+      ? `符合 ${allFiltered.length.toLocaleString()} 個檔案，共 ${formatBytes(filteredTotalBytes)}`
+      : '尚未同步資料';
+  }
+
+  const allSelectableChecked =
+    selectableFiltered.length > 0 && selectableFiltered.every((f) => visState.selectedIds.has(f.id));
+
+  if (selectAllBtn) {
+    selectAllBtn.hidden = !currentAnalysis.hasSyncedData || selectableFiltered.length === 0;
+    selectAllBtn.textContent = allSelectableChecked
+      ? `取消全選（${selectableFiltered.length.toLocaleString()}）`
+      : `全選符合結果（${selectableFiltered.length.toLocaleString()}）`;
+  }
+
   const visibleFiles = allFiltered.slice(0, visState.wallLimit);
-  const isChannelB = visState.wallChannel === 'B';
+  const onlyChannelB = visState.filterStatus === 'shared_with_me';
 
   if (!currentAnalysis.hasSyncedData) {
     container.innerHTML = `
@@ -628,15 +787,21 @@ function renderWall() {
     container.innerHTML = `
       <div class="empty-state">
         <h3>這個條件下沒有符合的檔案</h3>
-        <p>點上方「×」清除篩選或清空搜尋字詞，就能看到全部檔案。</p>
+        <p>試著放寬狀態、類型、時間或大小條件，或直接清除全部篩選條件。</p>
+        <button class="btn btn-sm" type="button" id="btn-empty-clear-filters" style="margin-top: 12px;">清除全部篩選</button>
       </div>
     `;
+    document.getElementById('btn-empty-clear-filters')?.addEventListener('click', () => {
+      clearAllWallFilters();
+      renderAllVisuals();
+    });
   } else if (visState.wallMode === 'cards') {
     container.innerHTML = `
       <div class="wall-grid">
         ${visibleFiles
           .map((file) => {
-            const isSelected = !isChannelB && visState.selectedIds.has(file.id);
+            const isReadOnlyB = file.channel === 'B';
+            const isSelected = !isReadOnlyB && visState.selectedIds.has(file.id);
             const tagsHtml = file.tags
               .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
               .join('');
@@ -646,7 +811,7 @@ function renderWall() {
                 <div class="wall-card-top">
                   <span class="file-type-badge ${file.typeClass}">${escapeHtml(file.typeLabel)}</span>
                   ${
-                    isChannelB
+                    isReadOnlyB
                       ? '<span class="tag readonly">🔒 只能看</span>'
                       : `<input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" />`
                   }
@@ -670,7 +835,11 @@ function renderWall() {
         <table class="wall-table">
           <thead>
             <tr>
-              ${isChannelB ? '' : '<th style="width: 40px;">選</th>'}
+              ${
+                onlyChannelB
+                  ? ''
+                  : `<th style="width: 40px;"><input class="wall-checkbox" id="chk-wall-table-select-all" type="checkbox" ${allSelectableChecked ? 'checked' : ''} aria-label="全選目前篩選結果" /></th>`
+              }
               <th>類型</th>
               <th>檔案名稱</th>
               <th>位置 / 分享者</th>
@@ -682,16 +851,21 @@ function renderWall() {
           <tbody>
             ${visibleFiles
               .map((file) => {
-                const isSelected = !isChannelB && visState.selectedIds.has(file.id);
+                const isReadOnlyB = file.channel === 'B';
+                const isSelected = !isReadOnlyB && visState.selectedIds.has(file.id);
                 const tagsHtml = file.tags
                   .map((t) => `<span class="tag ${t.tone}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`)
                   .join(' ');
                 return `
                   <tr>
                     ${
-                      isChannelB
+                      onlyChannelB
                         ? ''
-                        : `<td><input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" /></td>`
+                        : `<td>${
+                            isReadOnlyB
+                              ? '<span title="別人分享給我的檔案只能看">🔒</span>'
+                              : `<input class="wall-checkbox" type="checkbox" data-wall-select="${file.id}" ${isSelected ? 'checked' : ''} aria-label="勾選 ${escapeHtml(file.name)}" />`
+                          }</td>`
                     }
                     <td><span class="file-type-badge ${file.typeClass}" style="height:24px; min-width:40px;">${escapeHtml(file.typeLabel)}</span></td>
                     <td><strong>${escapeHtml(file.name)}</strong></td>
@@ -707,6 +881,15 @@ function renderWall() {
         </table>
       </div>
     `;
+
+    document.getElementById('chk-wall-table-select-all')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        for (const f of selectableFiltered) visState.selectedIds.add(f.id);
+      } else {
+        for (const f of selectableFiltered) visState.selectedIds.delete(f.id);
+      }
+      renderWall();
+    });
   }
 
   if (allFiltered.length > visibleFiles.length) {
@@ -731,11 +914,9 @@ function renderWall() {
   });
 
   if (selectionBar) {
-    selectionBar.hidden = isChannelB || !currentAnalysis.hasSyncedData;
+    selectionBar.hidden = onlyChannelB || !currentAnalysis.hasSyncedData || selectableFiltered.length === 0;
     if (!selectionBar.hidden && summaryEl) {
-      const selectedFiles = currentAnalysis.files.filter(
-        (f) => f.channel === 'A' && visState.selectedIds.has(f.id)
-      );
+      const selectedFiles = selectableFiltered.filter((f) => visState.selectedIds.has(f.id));
       const totalBytes = selectedFiles.reduce((acc, f) => acc + (f.sizeBytes || 0), 0);
       summaryEl.textContent = `已選 ${selectedFiles.length} 個檔案（共 ${formatBytes(totalBytes)}）`;
     }
@@ -901,6 +1082,7 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn, onRequestAction
   });
 
   document.getElementById('btn-jump-channel-b')?.addEventListener('click', () => {
+    visState.filterStatus = 'shared_with_me';
     visState.wallChannel = 'B';
     visState.wallLimit = WALL_PAGE_SIZE;
     renderAllVisuals();
@@ -908,7 +1090,8 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn, onRequestAction
   });
 
   document.getElementById('btn-mobile-filter-public')?.addEventListener('click', () => {
-    visState.activeRiskFilter = 'public';
+    visState.activeRiskFilter = null;
+    visState.filterStatus = 'public';
     visState.wallChannel = 'A';
     visState.wallLimit = WALL_PAGE_SIZE;
     document.documentElement.dataset.mobileTab = 'share';
@@ -932,10 +1115,55 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn, onRequestAction
 
   document.querySelectorAll('[data-wall-channel]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      visState.wallChannel = btn.dataset.wallChannel;
+      const ch = btn.dataset.wallChannel;
+      visState.wallChannel = ch;
+      if (ch === 'all') visState.filterStatus = 'all';
+      else if (ch === 'A') visState.filterStatus = 'owned';
+      else if (ch === 'B') visState.filterStatus = 'shared_with_me';
       visState.wallLimit = WALL_PAGE_SIZE;
       renderWall();
     });
+  });
+
+  document.getElementById('filter-status')?.addEventListener('change', (e) => {
+    visState.filterStatus = e.target.value;
+    visState.wallLimit = WALL_PAGE_SIZE;
+    renderWall();
+  });
+
+  document.getElementById('filter-type')?.addEventListener('change', (e) => {
+    visState.filterType = e.target.value;
+    visState.wallLimit = WALL_PAGE_SIZE;
+    renderWall();
+  });
+
+  document.getElementById('filter-time')?.addEventListener('change', (e) => {
+    visState.filterTime = e.target.value;
+    visState.wallLimit = WALL_PAGE_SIZE;
+    renderWall();
+  });
+
+  document.getElementById('filter-size')?.addEventListener('change', (e) => {
+    visState.filterSize = e.target.value;
+    visState.wallLimit = WALL_PAGE_SIZE;
+    renderWall();
+  });
+
+  document.getElementById('btn-clear-all-filters')?.addEventListener('click', () => {
+    clearAllWallFilters();
+    renderAllVisuals();
+  });
+
+  document.getElementById('btn-wall-select-all-filtered')?.addEventListener('click', () => {
+    const selectableFiltered = getFilteredWallFiles().filter((f) => f.channel === 'A');
+    const allChecked =
+      selectableFiltered.length > 0 && selectableFiltered.every((f) => visState.selectedIds.has(f.id));
+    if (allChecked) {
+      for (const f of selectableFiltered) visState.selectedIds.delete(f.id);
+    } else {
+      for (const f of selectableFiltered) visState.selectedIds.add(f.id);
+    }
+    renderWall();
   });
 
   document.querySelectorAll('[data-wall-mode]').forEach((btn) => {
@@ -952,18 +1180,19 @@ export function initVisualDashboard({ onNotify, onTriggerSignIn, onRequestAction
   });
 
   document.getElementById('btn-clear-wall-filter')?.addEventListener('click', () => {
-    visState.drilledCategoryId = null;
-    visState.drilledFolderPath = null;
-    visState.activeRiskFilter = null;
-    visState.activeYearKey = null;
-    visState.wallLimit = WALL_PAGE_SIZE;
+    clearAllWallFilters();
     renderAllVisuals();
   });
 
   document.querySelectorAll('[data-m3-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const actionType = btn.dataset.m3Action;
-      const ids = Array.from(visState.selectedIds);
+      const allowedFilteredIds = new Set(
+        getFilteredWallFiles()
+          .filter((f) => f.channel === 'A')
+          .map((f) => f.id)
+      );
+      const ids = Array.from(visState.selectedIds).filter((id) => allowedFilteredIds.has(id));
       if (ids.length === 0) {
         notifyFn('請先勾選至少一個「我擁有的檔案」。', 'warn');
         return;

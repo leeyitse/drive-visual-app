@@ -68,7 +68,7 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  --sidebar-width: 248px;
+  --sidebar-width: 272px;
   --topbar-height: 64px;
   --mobile-nav-height: 64px;
 }
@@ -427,8 +427,8 @@ button {
 }
 
 .nav-section-label {
-  padding: 10px 12px 6px;
-  font-size: 11.5px;
+  padding: 12px 14px 6px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -440,7 +440,7 @@ button {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .nav-item-btn {
@@ -450,15 +450,16 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px 10px 14px;
-  border: none;
-  border-radius: 10px;
+  padding: 11px 12px 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--text-body);
-  font-weight: 400;
+  font-size: 15.5px;
+  font-weight: 500;
   text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-item-btn:hover:not(:disabled) {
@@ -468,6 +469,7 @@ button {
 
 .nav-item-btn.active {
   background: var(--accent-soft);
+  border-color: var(--accent-border);
   color: var(--accent);
   font-weight: 600;
 }
@@ -478,7 +480,7 @@ button {
   left: 0;
   top: 7px;
   bottom: 7px;
-  width: 3.5px;
+  width: 4px;
   border-radius: 0 4px 4px 0;
   background: var(--accent);
 }
@@ -491,14 +493,15 @@ button {
 .nav-item-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
   line-height: 1.3;
+  white-space: nowrap;
 }
 
 .nav-item-left svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   opacity: 0.85;
 }
@@ -508,14 +511,18 @@ button {
 }
 
 .nav-pill {
-  padding: 2px 8px;
+  margin-left: auto;
+  min-width: 58px;
+  padding: 3px 9px;
   border-radius: var(--radius-pill);
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .nav-item-btn.active .nav-pill {

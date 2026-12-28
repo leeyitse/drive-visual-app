@@ -7,10 +7,10 @@
  * - 雙通道白名單：於同步層過濾，電腦同步區與孤兒檔直接丟棄，絕不寫入 IndexedDB
  */
 
-import { APP_CONFIG } from './config.js?v=20261228f';
-import { ensureAccessToken } from './auth.js?v=20261228f';
-import { getAllFiles, getAllMeta, replaceAllFiles, setMetaBatch } from './db.js?v=20261228f';
-import { applyIncrementalChanges, classifyFilesDualChannel } from './whitelist.js?v=20261228f';
+import { APP_CONFIG } from './config.js?v=20261228g';
+import { ensureAccessToken } from './auth.js?v=20261228g';
+import { getAllFiles, getAllMeta, replaceAllFiles, setMetaBatch } from './db.js?v=20261228g';
+import { applyIncrementalChanges, classifyFilesDualChannel } from './whitelist.js?v=20261228g';
 
 const FILE_FIELDS = [
   'id',

@@ -1285,3 +1285,146 @@
     width: 100% !important;
   }
 }
+
+/* ==========================================================================
+   4-Axis Combinable File List Filter Bar (Light + Dark, Desktop + Mobile)
+   ========================================================================== */
+
+.wall-filter-bar {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.wall-filter-scroll {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter-pill-group:hover {
+  border-color: var(--accent);
+}
+
+.filter-pill-group.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.filter-pill-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.filter-pill-group.is-active .filter-pill-label {
+  color: var(--accent);
+}
+
+.filter-select {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 2px 4px 2px 0;
+  cursor: pointer;
+  outline: none;
+  min-width: 0;
+}
+
+.filter-pill-group.is-active .filter-select {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .filter-select option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.filter-clear-all-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.filter-clear-all-btn:hover:not(:disabled) {
+  background: var(--danger-solid);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.wall-filter-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.wall-filter-meta-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wall-result-summary {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.wall-active-chips {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .wall-filter-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .wall-filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wall-filter-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+

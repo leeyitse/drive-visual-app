@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/styles.css?v=20261228f" />
-  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228f" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261228g" />
+  <link rel="stylesheet" href="./css/visual-dashboard.css?v=20261228g" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -429,8 +429,9 @@
                 <input class="form-input" id="wall-search-input" type="search" placeholder="搜尋檔名或資料夾…" aria-label="搜尋檔名或資料夾" style="width: 190px; padding: 6px 11px;" />
 
                 <div class="segmented-tabs" role="tablist" aria-label="檔案來源切換">
-                  <button class="seg-tab active" type="button" data-wall-channel="A" role="tab" aria-selected="true">我擁有的檔案</button>
-                  <button class="seg-tab" type="button" data-wall-channel="B" role="tab" aria-selected="false">🔒 別人分享給我的（只能看）</button>
+                  <button class="seg-tab active" type="button" data-wall-channel="all" role="tab" aria-selected="true">全部檔案</button>
+                  <button class="seg-tab" type="button" data-wall-channel="A" role="tab" aria-selected="false">我擁有的</button>
+                  <button class="seg-tab" type="button" data-wall-channel="B" role="tab" aria-selected="false">🔒 別人分享給我的</button>
                 </div>
 
                 <div class="segmented-tabs" role="group" aria-label="檢視方式">
@@ -438,6 +439,70 @@
                   <button class="seg-tab" type="button" data-wall-mode="table">☰ 條列式</button>
                 </div>
               </div>
+            </div>
+
+            <!-- 4-Axis Combinable Filter Bar -->
+            <div class="wall-filter-bar" id="wall-filter-bar" aria-label="檔案篩選條件">
+              <div class="wall-filter-scroll">
+                <label class="filter-pill-group">
+                  <span class="filter-pill-label">狀態</span>
+                  <select class="filter-select" id="filter-status" aria-label="依狀態篩選">
+                    <option value="all">全部</option>
+                    <option value="public">公開連結</option>
+                    <option value="public_edit">公開連結可編輯</option>
+                    <option value="shared_person">指定人分享</option>
+                    <option value="duplicate">內容重複</option>
+                    <option value="dormant3y">超過 3 年未動</option>
+                    <option value="owned">我擁有的</option>
+                    <option value="shared_with_me">別人分享給我的（只能看）</option>
+                  </select>
+                </label>
+
+                <label class="filter-pill-group">
+                  <span class="filter-pill-label">類型</span>
+                  <select class="filter-select" id="filter-type" aria-label="依類型篩選">
+                    <option value="all">全部</option>
+                    <option value="image">圖片</option>
+                    <option value="video">影片</option>
+                    <option value="slide">簡報</option>
+                    <option value="sheet">試算表</option>
+                    <option value="doc">文件</option>
+                    <option value="archive">壓縮檔</option>
+                    <option value="other">其他</option>
+                  </select>
+                </label>
+
+                <label class="filter-pill-group">
+                  <span class="filter-pill-label">時間</span>
+                  <select class="filter-select" id="filter-time" aria-label="依最後修改時間篩選">
+                    <option value="all">全部</option>
+                    <option value="30d">最近 30 天</option>
+                    <option value="this_year">今年</option>
+                    <option value="last_year">去年</option>
+                    <option value="over3y">3 年以上未動</option>
+                  </select>
+                </label>
+
+                <label class="filter-pill-group">
+                  <span class="filter-pill-label">大小</span>
+                  <select class="filter-select" id="filter-size" aria-label="依檔案大小篩選">
+                    <option value="all">全部</option>
+                    <option value="gt100m">100 MB 以上</option>
+                    <option value="10m_100m">10–100 MB</option>
+                    <option value="lt10m">10 MB 以下</option>
+                  </select>
+                </label>
+
+                <button class="btn btn-sm filter-clear-all-btn" id="btn-clear-all-filters" type="button" hidden>清除全部</button>
+              </div>
+            </div>
+
+            <div class="wall-filter-meta" id="wall-filter-meta">
+              <div class="wall-filter-meta-left">
+                <span class="wall-result-summary tabular" id="wall-filter-summary">符合 0 個檔案，共 0 B</span>
+                <div class="wall-active-chips" id="wall-active-chips"></div>
+              </div>
+              <button class="btn btn-sm" id="btn-wall-select-all-filtered" type="button" hidden>全選符合結果</button>
             </div>
 
             <div id="wall-content"></div>
@@ -928,6 +993,6 @@
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261228f"></script>
+  <script type="module" src="./js/app.js?v=20261228g"></script>
 </body>
 </html>

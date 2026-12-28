@@ -95,6 +95,123 @@ export function getFileTypeBadge(file) {
 }
 
 /**
+ * Classifies a file into the 7 user-facing filter types:
+ * image | video | slide | sheet | doc | archive | other
+ */
+export function classifyFilterFileType(file) {
+  const mime = (file.mimeType || '').toLowerCase();
+  const name = (file.name || '').toLowerCase();
+
+  if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif|bmp|tiff?|svg|raw|cr2|nef|arw)$/.test(name)) {
+    return 'image';
+  }
+  if (mime.startsWith('video/') || /\.(mp4|mov|mkv|avi|webm|m4v|mts)$/.test(name)) {
+    return 'video';
+  }
+  if (mime.includes('presentation') || mime.includes('powerpoint') || /\.(pptx?|key|odp)$/.test(name)) {
+    return 'slide';
+  }
+  if (mime.includes('spreadsheet') || mime.includes('excel') || /\.(xlsx?|csv|numbers|ods)$/.test(name)) {
+    return 'sheet';
+  }
+  if (
+    mime.includes('document') ||
+    mime.includes('msword') ||
+    mime.includes('wordprocessingml') ||
+    mime.includes('pdf') ||
+    /\.(docx?|pdf|txt|md|rtf|pages|odt)$/.test(name)
+  ) {
+    return 'doc';
+  }
+  if (
+    /zip|rar|7z|tar|gzip|compressed|x-archive/.test(mime) ||
+    /\.(zip|rar|7z|tar|gz|tgz|bz2|xz|iso|dmg)$/.test(name)
+  ) {
+    return 'archive';
+  }
+  return 'other';
+}
+
+const MB = 1024 * 1024;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_YEAR = 365.25 * MS_PER_DAY;
+
+/**
+ * Pure combinable 4-axis filter for the File Wall (status + type + time + size + search + chart drills).
+ */
+export function filterWallFiles(files, filters = {}, now = new Date()) {
+  const {
+    status = 'all',
+    type = 'all',
+    time = 'all',
+    size = 'all',
+    search = '',
+    drilledCategoryId = null,
+    drilledFolderPath = null,
+    activeRiskFilter = null,
+    activeYearKey = null,
+  } = filters;
+
+  const q = String(search || '').trim().toLowerCase();
+  const nowMs = now instanceof Date ? now.getTime() : Date.now();
+  const thisYear = new Date(nowMs).getFullYear();
+
+  return (files || []).filter((file) => {
+    // 1. Status filter
+    if (status === 'owned' && file.channel !== 'A') return false;
+    if (status === 'shared_with_me' && file.channel !== 'B') return false;
+    if (status === 'public' && !(file.channel === 'A' && file.shareRisk === 'public')) return false;
+    if (status === 'public_edit' && !(file.channel === 'A' && file.shareRisk === 'public' && file.isPublicEditable)) {
+      return false;
+    }
+    if (
+      status === 'shared_person' &&
+      !(file.channel === 'A' && (file.shareRisk === 'external' || file.shareRisk === 'internal'))
+    ) {
+      return false;
+    }
+    if (status === 'duplicate' && !(file.channel === 'A' && file.isDuplicate)) return false;
+    if (status === 'dormant3y' && !file.isDormant3y) return false;
+
+    // 2. Type filter
+    if (type !== 'all' && file.filterType !== type) return false;
+
+    // 3. Time filter (by modifiedTime)
+    if (time !== 'all') {
+      const modMs = file.modifiedTime ? new Date(file.modifiedTime).getTime() : NaN;
+      if (Number.isNaN(modMs)) return false;
+      const diffMs = nowMs - modMs;
+      const modYear = new Date(modMs).getFullYear();
+      if (time === '30d' && !(diffMs >= 0 && diffMs <= 30 * MS_PER_DAY)) return false;
+      if (time === 'this_year' && modYear !== thisYear) return false;
+      if (time === 'last_year' && modYear !== thisYear - 1) return false;
+      if (time === 'over3y' && diffMs < 3 * MS_PER_YEAR) return false;
+    }
+
+    // 4. Size filter (by sizeBytes)
+    if (size !== 'all') {
+      const bytes = Number(file.sizeBytes || 0);
+      if (size === 'gt100m' && bytes < 100 * MB) return false;
+      if (size === '10m_100m' && !(bytes >= 10 * MB && bytes < 100 * MB)) return false;
+      if (size === 'lt10m' && bytes >= 10 * MB) return false;
+    }
+
+    // 5. Text search
+    if (q && !String(file.name || '').toLowerCase().includes(q) && !String(file.path || '').toLowerCase().includes(q)) {
+      return false;
+    }
+
+    // 6. Chart drill-downs (Treemap / Share Donut / Timeline)
+    if (drilledCategoryId && (file.channel !== 'A' || file.categoryId !== drilledCategoryId)) return false;
+    if (drilledFolderPath && (file.channel !== 'A' || file.path !== drilledFolderPath)) return false;
+    if (activeRiskFilter && (file.channel !== 'A' || file.shareRisk !== activeRiskFilter)) return false;
+    if (activeYearKey && (file.channel !== 'A' || file.yearKey !== activeYearKey)) return false;
+
+    return true;
+  });
+}
+
+/**
  * Builds folder path map (folderId -> '/Parent/Child') for Channel A items.
  */
 function buildFolderPathMap(channelAFiles, rootId) {
@@ -505,13 +622,18 @@ export function analyzeDriveData(files = [], meta = {}, nowYear = new Date().get
       path: ann.parentPath,
       sizeBytes: bytes,
       sizeLabel: formatBytes(bytes),
+      modifiedTime: file.modifiedTime || '',
       modifiedDate: formatDateOnly(file.modifiedTime),
       yearKey: ann.yearKey,
       typeLabel: badge.label,
       typeClass: badge.cls,
+      filterType: classifyFilterFileType(file),
       categoryId: ann.categoryId,
       channel: 'A',
       shareRisk: ann.risk,
+      isPublicEditable: Boolean(ann.isPublicEditable),
+      isDuplicate: Boolean(ann.isExactDup),
+      isDormant3y: ann.ageYears >= 3,
       tags: tags.slice(0, 2),
       priorityScore,
     };
@@ -522,19 +644,26 @@ export function analyzeDriveData(files = [], meta = {}, nowYear = new Date().get
   const wallFilesB = channelBContent.map((file) => {
     const badge = getFileTypeBadge(file);
     const sharer = file.sharingUser?.displayName || file.sharingUser?.emailAddress || '外部使用者';
+    const modDate = file.modifiedTime ? new Date(file.modifiedTime) : null;
+    const ageYearsB = modDate && !Number.isNaN(modDate.getTime()) ? nowYear - modDate.getFullYear() : 0;
     return {
       id: file.id,
       name: file.name || '(未命名)',
       path: `分享者：${sharer}`,
       sizeBytes: 0,
       sizeLabel: '不占你的空間',
+      modifiedTime: file.modifiedTime || '',
       modifiedDate: formatDateOnly(file.modifiedTime),
       yearKey: '',
       typeLabel: badge.label,
       typeClass: badge.cls,
+      filterType: classifyFilterFileType(file),
       categoryId: classifyFileCategory(file),
       channel: 'B',
       shareRisk: 'channel-b',
+      isPublicEditable: false,
+      isDuplicate: false,
+      isDormant3y: ageYearsB >= 3,
       tags: [{ text: '🔒 只能看', tone: 'readonly' }],
       priorityScore: 0,
     };
