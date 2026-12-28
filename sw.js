@@ -4,13 +4,13 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m2-v11';
+const CACHE_NAME = 'drive-visual-pwa-m2-v12';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css',
-  './css/visual-dashboard.css',
+  './css/styles.css?v=20261228d',
+  './css/visual-dashboard.css?v=20261228d',
   './js/config.js',
   './js/theme.js',
   './js/db.js',
@@ -19,7 +19,7 @@ const APP_SHELL_ASSETS = [
   './js/sync.js',
   './js/analyzer.js',
   './js/visual-dashboard.js',
-  './js/app.js',
+  './js/app.js?v=20261228d',
   './icons/icon.svg',
 ];
 
@@ -63,9 +63,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first so online users immediately see new deployments; fallback to cache offline
+  // Network-first with HTTP cache revalidation so online users immediately see new deployments
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();

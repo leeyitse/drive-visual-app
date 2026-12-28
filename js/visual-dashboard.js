@@ -72,7 +72,7 @@ function renderOverviewKpis() {
   }
   if (usedSubEl) {
     usedSubEl.textContent = a.storage.limitBytes > 0
-      ? `共 ${a.storage.limitLabel}（不含電腦）`
+      ? `共 ${a.storage.limitLabel}`
       : '不含電腦同步的檔案';
   }
 
@@ -233,10 +233,10 @@ function renderTreemap() {
   const midSum = Math.max(1, cMid.sizeBytes);
   const rightSum = Math.max(1, cRightTop.sizeBytes + cRightBot.sizeBytes);
 
-  // Clamp column weights so small categories remain clickable & legible
-  const colW1 = Math.max(26, Math.round((leftSum / totalBytes) * 100));
-  const colW2 = Math.max(28, Math.round((midSum / totalBytes) * 100));
-  const colW3 = Math.max(24, Math.round((rightSum / totalBytes) * 100));
+  // Clamp column weights so even heavily skewed Drives (e.g. 96% / 2% / 1.3%) keep every column legible
+  const colW1 = Math.min(42, Math.max(28, Math.round((leftSum / totalBytes) * 100)));
+  const colW2 = Math.min(48, Math.max(30, Math.round((midSum / totalBytes) * 100)));
+  const colW3 = Math.min(36, Math.max(28, Math.round((rightSum / totalBytes) * 100)));
   stage.style.gridTemplateColumns = `minmax(0, ${colW1}fr) minmax(0, ${colW2}fr) minmax(0, ${colW3}fr)`;
 
   const leftTopFlex = Math.max(30, Math.round((cLeftTop.sizeBytes / leftSum) * 100));
