@@ -4,7 +4,8 @@
  * Network-only for Google APIs so auth/data never touch SW cache.
  */
 
-const CACHE_NAME = 'drive-visual-pwa-m3-v8';
+const CACHE_PREFIX = 'drive-visual-pwa-';
+const CACHE_NAME = 'drive-visual-pwa-m3-v9';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -44,7 +45,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )
@@ -67,8 +68,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Only cache same-origin app shell assets
-  if (url.origin !== self.location.origin) {
+  // Only cache same-origin requests within this app's own SW scope
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(scopePath)) {
     return;
   }
 
@@ -82,6 +84,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return undefined;
+        })
+      )
   );
 });

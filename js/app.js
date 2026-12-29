@@ -534,7 +534,7 @@ function hydrateSettingsForm() {
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
         // SW registration may be skipped in restricted previews
       });
     });

@@ -1,16 +1,17 @@
 {
-  "id": "./",
+  "id": "/drive-visual-app/",
   "name": "Google Drive 視覺化管理",
   "short_name": "Drive 管理",
   "description": "Google Drive 視覺化空間整理工具 — 容量地圖、分享狀態、重複檔案與久未開啟一目了然。",
   "lang": "zh-Hant",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/drive-visual-app/",
+  "scope": "/drive-visual-app/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "background_color": "#e9eff7",
   "theme_color": "#1d5bbf",
   "orientation": "any",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icons/icon-192.png",
